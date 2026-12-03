@@ -1,251 +1,47 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Damgio | Giriş Yap</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f3ee;
-            color: #243c32;
-        }
-
-        .app {
-            width: 100%;
-            max-width: 420px;
-            min-height: 100vh;
-            margin: auto;
-            padding: 32px 24px;
-            background: white;
-        }
-
-        .brand {
-            font-size: 32px;
-            font-weight: 800;
-            letter-spacing: -1.5px;
-        }
-
-        .tagline {
-            margin-top: 6px;
-            color: #777b73;
-            font-size: 14px;
-        }
-
-        .welcome {
-            margin-top: 48px;
-        }
-
-        .welcome h1 {
-            margin-bottom: 10px;
-            font-size: 29px;
-        }
-
-        .welcome p {
-            color: #777b73;
-            line-height: 1.5;
-        }
-
-        .label {
-            display: block;
-            margin: 25px 0 12px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .roles {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 9px;
-        }
-
-        .role {
-            padding: 15px 5px;
-            border: 1px solid #dedfd8;
-            border-radius: 13px;
-            background: white;
-            color: #243c32;
-            cursor: pointer;
-        }
-
-        .role .symbol {
-            display: block;
-            margin-bottom: 9px;
-            font-size: 25px;
-        }
-
-        .role .role-name {
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .role.active {
-            border: 2px solid #365b47;
-            background: #edf3e9;
-        }
-
-        .field-label {
-            display: block;
-            margin: 20px 0 8px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #dedfd8;
-            border-radius: 10px;
-            font-size: 15px;
-        }
-
-        input:focus {
-            outline: 2px solid #b6c9b0;
-            border-color: #365b47;
-        }
-
-        .login-button {
-            width: 100%;
-            margin-top: 26px;
-            padding: 16px;
-            border: none;
-            border-radius: 12px;
-            background: #294737;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .message {
-            display: none;
-            margin-top: 18px;
-            padding: 14px;
-            border-radius: 10px;
-            background: #edf3e9;
-            line-height: 1.5;
-            font-size: 14px;
-        }
-
-        .footnote {
-            margin-top: 28px;
-            color: #85877f;
-            font-size: 12px;
-            line-height: 1.5;
-            text-align: center;
-        }
-    </style>
-</head>
-
-<body>
-    <main class="app">
-        <header>
-            <div class="brand">damgio.</div>
-            <div class="tagline">Sadakatin dijital hali.</div>
-        </header>
-
-        <section class="welcome">
-            <h1>Tekrar hoş geldin!</h1>
-            <p>Devam etmek için kullanıcı türünü seç ve giriş bilgilerini gir.</p>
-        </section>
-
-        <form id="loginForm">
-            <label class="label">Nasıl devam etmek istiyorsun?</label>
-
-            <div class="roles">
-                <button type="button" class="role active"
-                    data-role="customer" aria-pressed="true">
-                    <span class="symbol">☕</span>
-                    <span class="role-name">Müşteri</span>
-                </button>
-
-                <button type="button" class="role"
-                    data-role="cashier" aria-pressed="false">
-                    <span class="symbol">🧾</span>
-                    <span class="role-name">Kasiyer</span>
-                </button>
-
-                <button type="button" class="role"
-                    data-role="admin" aria-pressed="false">
-                    <span class="symbol">🏪</span>
-                    <span class="role-name">İşletme</span>
-                </button>
-            </div>
-
-            <label class="field-label" for="email">E-posta adresi</label>
-            <input
-                type="email"
-                id="email"
-                placeholder="ornek@mail.com"
-                autocomplete="email"
-                required
-            >
-
-            <label class="field-label" for="password">Şifre</label>
-            <input
-                type="password"
-                id="password"
-                placeholder="Şifreni gir"
-                autocomplete="current-password"
-                required
-            >
-
-            <button class="login-button" type="submit">Giriş yap</button>
-        </form>
-
-        <div class="message" id="message" role="status"></div>
-
-        <p class="footnote">
-            Damgio dijital sadakat kartı prototipi<br>
-            Bu ekranda gerçek kullanıcı doğrulaması yapılmaz.
-        </p>
-    </main>
-
-    <script>
-        let selectedRole = "customer";
-
-        const roleButtons = document.querySelectorAll(".role");
-        const loginForm = document.getElementById("loginForm");
-        const message = document.getElementById("message");
-
-        roleButtons.forEach(function(button) {
-            button.addEventListener("click", function() {
-                roleButtons.forEach(function(item) {
-                    item.classList.remove("active");
-                    item.setAttribute("aria-pressed", "false");
-                });
-
-                button.classList.add("active");
-                button.setAttribute("aria-pressed", "true");
-
-                selectedRole = button.dataset.role;
-                message.style.display = "none";
-            });
-        });
-
-        loginForm.addEventListener("submit", function(event) {
-            event.preventDefault();
-
-            const roleNames = {
-                customer: "Müşteri",
-                cashier: "Kasiyer",
-                admin: "İşletme sahibi"
-            };
-
-            message.textContent =
-                roleNames[selectedRole] +
-                " rolünü seçtin. Giriş ekranı çalışıyor; " +
-                "gerçek hesap doğrulamasını sonraki aşamada ekleyeceğiz.";
-
-            message.style.display = "block";
-        });
-    </script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Damgio | İnteraktif Prototip</title>
+<style>
+:root{--green:#174d3c;--green2:#236b52;--cream:#f5f2e9;--ink:#20342d;--muted:#718078;--line:#e5e9e4;--white:#fff;--gold:#e9c875}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--green);color:white;font-weight:650}button.secondary{background:#e8eee9;color:var(--green)}button.light{background:white;color:var(--green);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.shell{min-height:100vh}.top{height:70px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);position:sticky;top:0;z-index:3}.brand{font-size:25px;font-weight:850;letter-spacing:-1.5px;color:var(--green)}.brand span{color:#c49b42}.top small{color:var(--muted)}
+.login{max-width:1050px;margin:6vh auto;padding:25px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}.hero{background:var(--green);color:white;border-radius:28px;padding:48px;min-height:470px;display:flex;flex-direction:column;justify-content:space-between}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-2px;margin:20px 0}.hero p{color:#d5e5dc;max-width:420px}.hero .pill{border:1px solid #648878;border-radius:30px;padding:7px 13px;width:max-content;font-size:12px}.loginbox,.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 10px 35px #173e2b0a}.loginbox h2{margin-top:0}.field{display:block;margin:16px 0}.field span{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field input{width:100%;padding:13px;border:1px solid #dce3dd;border-radius:11px;outline-color:var(--green2)}.hint{font-size:12px;color:var(--muted)}.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}.role{background:#f5f7f4;color:var(--green);border:1px solid var(--line);padding:13px 8px}.role b{display:block;font-size:20px}.role span{font-size:12px}
+.app{max-width:1250px;margin:28px auto;padding:0 22px;display:grid;grid-template-columns:235px 1fr;gap:24px}.sidebar{background:var(--green);border-radius:20px;padding:22px;color:white;height:max-content;position:sticky;top:92px}.sidebar .brand{color:white;margin:0 0 22px}.sidebar nav{display:grid;gap:7px}.sidebar nav button{background:transparent;text-align:left;color:#dce9e2;font-weight:500}.sidebar nav button.active,.sidebar nav button:hover{background:#ffffff20;color:white}.sidebar .bottom{border-top:1px solid #ffffff30;margin-top:25px;padding-top:18px}.content h1{font-size:30px;letter-spacing:-.8px;margin:2px 0}.sub{color:var(--muted);margin:4px 0 22px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:8px}.panel{padding:22px;margin:16px 0;box-shadow:none}.panel h3{margin:0 0 15px}.row{display:flex;align-items:center;justify-content:space-between;gap:15px}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-weight:650}.tag{display:inline-block;background:#eaf3ed;color:var(--green);border-radius:20px;padding:4px 9px;font-size:11px}.muted{color:var(--muted)}.programs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.program{border:1px solid var(--line);border-radius:15px;padding:17px}.program strong{display:block}.progress{height:9px;background:#e9eee9;border-radius:9px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--green2);border-radius:9px}.actions{display:flex;gap:8px;flex-wrap:wrap}.scanner{border:2px dashed #b7c9bc;background:#f5f8f5;border-radius:18px;padding:30px;text-align:center}.qr{width:150px;height:150px;margin:14px auto;background:repeating-conic-gradient(#20342d 0 25%,white 0 50%) 0/18px 18px;border:9px solid white;box-shadow:0 0 0 1px #ddd}.loyalty{background:linear-gradient(135deg,#174d3c,#2b765a);color:white;border-radius:22px;padding:24px;max-width:470px}.dots{display:flex;gap:8px;margin:18px 0}.dots i{width:28px;height:28px;border:1px solid #ffffff8a;border-radius:50%;display:grid;place-items:center;font-style:normal}.dots i.filled{background:var(--gold);color:#274536;border-color:var(--gold)}.notice{background:#fff8e6;color:#735c23;padding:12px 14px;border-radius:12px;font-size:12px;margin-top:16px}.empty{padding:25px;text-align:center;color:var(--muted)}.modal{position:fixed;inset:0;background:#10251dcc;display:none;place-items:center;padding:20px;z-index:5}.modal.show{display:grid}.modalbox{background:white;padding:25px;border-radius:20px;width:min(420px,100%)}.modalbox h3{margin-top:0}.hidden{display:none!important}
+@media(max-width:800px){.login{grid-template-columns:1fr;margin:15px auto}.hero{min-height:280px;padding:28px}.app{grid-template-columns:1fr;margin:15px auto}.sidebar{position:static}.sidebar nav{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr 1fr}.programs{grid-template-columns:1fr}.table{min-width:540px}.tablewrap{overflow:auto}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.loginbox{padding:22px}.roles{grid-template-columns:1fr}.top{padding:0 18px}}
+</style></head>
+<body><div class="shell">
+<header class="top"><div class="brand">damgio<span>.</span></div><small id="topNote">Dijital sadakat deneyimi</small></header>
+<section id="login" class="login">
+<div class="hero"><div><span class="pill">SADAKATİN YENİ HALİ</span><h1>Her ziyaret,<br>bir adım daha.</h1><p>İşletmeler ve müşteriler için sade, hızlı ve dijital sadakat kartı deneyimi.</p></div><div>✦ <b>Damgio</b> <span style="color:#c9d9d0">— küçük işletmeler için büyük kolaylık.</span></div></div>
+<div class="loginbox"><h2>Hoş geldin</h2><p class="muted">Demo hesabınla devam et.</p><label class="field"><span>E-posta</span><input id="email" type="email" value="demo@damgio.app"></label><label class="field"><span>Şifre</span><input id="password" type="password" value="damgio123"></label><button style="width:100%" onclick="showRoles()">Devam et</button><p id="loginError" class="hint" style="color:#b33"></p><div id="roleArea" class="hidden"><p><b>Nasıl devam etmek istersin?</b></p><div class="roles"><button class="role" onclick="enter('owner')"><b>⌂</b><span>İşletme Sahibi</span></button><button class="role" onclick="enter('cashier')"><b>▣</b><span>Kasiyer</span></button><button class="role" onclick="enter('customer')"><b>♡</b><span>Müşteri</span></button></div></div><p class="hint">Bu ekran sunum amaçlı HTML prototiptir. Gerçek kimlik doğrulama yapmaz.</p></div></section>
+<section id="app" class="app hidden"><aside class="sidebar"><div class="brand">damgio<span>.</span></div><div id="roleLabel" style="font-size:12px;color:#c9d9d0;margin-bottom:15px"></div><nav id="nav"></nav><div class="bottom"><button class="secondary" style="width:100%" onclick="logout()">Çıkış yap</button></div></aside><main class="content" id="view"></main></section>
+<div class="modal" id="modal"><div class="modalbox"><div class="row"><h3>Yeni sadakat programı</h3><button class="light" onclick="closeModal()">✕</button></div><label class="field"><span>Program adı</span><input id="pname" placeholder="Örn. Kahve Sadakat Programı"></label><label class="field"><span>Hedef damga</span><input id="preq" type="number" min="2" value="10"></label><label class="field"><span>Ödül</span><input id="preward" placeholder="1 ücretsiz kahve"></label><button onclick="saveProgram()">Programı kaydet</button></div></div>
+</div>
+<script>
+let role='';let page='';let stamps=3;let rewards=0;let programs=[{name:'Kahve Sadakat Programı',required:10,reward:'1 ücretsiz kahve'},{name:'Tatlı Molası',required:6,reward:'1 ücretsiz tatlı'}];let events=[{type:'Damga eklendi',who:'Zehra Vural',when:'Bugün, 10:42'},{type:'Ödül kullanıldı',who:'Mert Kaya',when:'Dün, 16:18'}];
+const $=id=>document.getElementById(id);
+function showRoles(){if(!$('email').value.includes('@')||!$('password').value){$('loginError').textContent='Geçerli bir e-posta ve şifre gir.';return}$('loginError').textContent='';$('roleArea').classList.remove('hidden')}
+function enter(r){role=r;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('roleLabel').textContent={owner:'İŞLETME PANELİ',cashier:'KASİYER PANELİ',customer:'MÜŞTERİ PANELİ'}[r];let items={owner:[['overview','Genel Bakış'],['programs','Sadakat Programları'],['customers','Müşteriler'],['history','İşlem Geçmişi']],cashier:[['scan','QR ile Kart Bul'],['cards','Müşteri Kartları'],['history','İşlem Geçmişi']],customer:[['mycard','Sadakat Kartım'],['rewards','Ödüllerim'],['profile','Profilim']]}[r];$('nav').innerHTML=items.map(([k,v])=>`<button id="nav-${k}" onclick="go('${k}')">${v}</button>`).join('');go(items[0][0])}
+function go(p){page=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));$('nav-'+p)?.classList.add('active');let pages={owner:{overview:ownerHome,programs:ownerPrograms,customers:customers,history:history},cashier:{scan:scan,cards:cards,history:history},customer:{mycard:mycard,rewards:customerRewards,profile:profile}};pages[role][p]()}
+function ownerHome(){$('view').innerHTML=`<h1>Genel Bakış</h1><p class="sub">Mira Kuaför · İşletme özeti</p><div class="grid"><div class="stat"><small>Toplam müşteri</small><strong>248</strong></div><div class="stat"><small>Aktif program</small><strong>${programs.length}</strong></div><div class="stat"><small>Bu ay verilen damga</small><strong>186</strong></div></div><div class="panel"><div class="row"><h3>İşletme bilgileri</h3><span class="tag">Aktif</span></div><p><b>Mira Kuaför</b><br><span class="muted">Çankaya, Ankara</span></p><p class="muted">Sadakat programlarını yönetebilir, müşteri hareketlerini ve işlem geçmişini takip edebilirsin.</p></div><div class="panel"><h3>Son işlemler</h3>${eventRows()}</div>`}
+function ownerPrograms(){$('view').innerHTML=`<div class="row"><div><h1>Sadakat Programları</h1><p class="sub">İşletmenin kampanyalarını yönet.</p></div><button onclick="openModal()">+ Yeni program</button></div><div class="programs">${programs.map(p=>`<div class="program"><span class="tag">Aktif</span><strong style="margin-top:10px">${p.name}</strong><p class="muted">${p.required} damgada ödül</p><b>${p.reward}</b></div>`).join('')}</div>`}
+function customers(){$('view').innerHTML=`<h1>Müşteriler</h1><p class="sub">Sadakat programına kayıtlı müşteriler.</p><div class="panel"><input id="search" placeholder="Müşteri ara..." oninput="filterCustomers()" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><div class="tablewrap"><table class="table" id="customerTable"><thead><tr><th>Müşteri</th><th>E-posta</th><th>Damga</th><th>Durum</th></tr></thead><tbody><tr><td>Zehra Vural</td><td>demo@damgio.app</td><td>${stamps}/10</td><td><span class="tag">Aktif</span></td></tr><tr><td>Mert Kaya</td><td>mert@example.com</td><td>7/10</td><td><span class="tag">Aktif</span></td></tr><tr><td>Elif Demir</td><td>elif@example.com</td><td>4/10</td><td><span class="tag">Aktif</span></td></tr></tbody></table></div></div>`}
+function filterCustomers(){let q=$('search').value.toLowerCase();document.querySelectorAll('#customerTable tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}
+function eventRows(){return `<div class="tablewrap"><table class="table"><thead><tr><th>İşlem</th><th>Müşteri</th><th>Tarih</th></tr></thead><tbody>${events.map(e=>`<tr><td>${e.type}</td><td>${e.who}</td><td>${e.when}</td></tr>`).join('')}</tbody></table></div>`}
+function history(){$('view').innerHTML=`<h1>İşlem Geçmişi</h1><p class="sub">Damga ve ödül hareketleri.</p><div class="panel">${eventRows()}</div>`}
+function scan(){$('view').innerHTML=`<h1>QR ile Kart Bul</h1><p class="sub">Müşterinin sadakat kartını bul ve işlem yap.</p><div class="panel"><div class="scanner"><div style="font-size:35px">▦</div><b>QR tarama alanı</b><p class="muted">Bu prototipte kamera yerine örnek kart seçimi kullanılır.</p><button onclick="selectCard()">Demo müşteri kartını getir</button></div><div id="selected" class="hidden" style="margin-top:20px"><h3>Zehra Vural</h3><p class="muted">demo@damgio.app · Kahve Sadakat Programı</p><div class="row"><b>Damga durumu</b><b id="stampText">${stamps}/10</b></div><div class="progress"><i id="bar" style="width:${stamps*10}%"></i></div><div class="actions"><button onclick="addStamp()">+ Damga ekle</button><button class="secondary" onclick="redeem()">Ödülü kullan</button></div></div></div><div class="notice">Gerçek QR kamera taraması ve SwiftData bağlantısı bu HTML prototipinde çalışmaz.</div>`}
+function selectCard(){$('selected').classList.remove('hidden')}
+function addStamp(){if(stamps>=10){alert('Kart hedefe ulaştı. Önce ödül kullan.');return}stamps++;if(stamps===10)rewards++;events.unshift({type:'Damga eklendi',who:'Zehra Vural',when:'Şimdi'});$('stampText').textContent=stamps+'/10';$('bar').style.width=stamps*10+'%';}
+function redeem(){if(!rewards){alert('Kullanılabilir ödül yok.');return}rewards--;stamps=0;events.unshift({type:'Ödül kullanıldı',who:'Zehra Vural',when:'Şimdi'});$('stampText').textContent='0/10';$('bar').style.width='0%';alert('Ödül kullanıldı. Kart sıfırlandı.')}
+function cards(){$('view').innerHTML=`<h1>Müşteri Kartları</h1><p class="sub">Kasiyer işlemleri için örnek müşteri kartı.</p><div class="panel"><div class="row"><div><h3>Zehra Vural</h3><p class="muted">demo@damgio.app</p></div><span class="tag">Aktif</span></div><div class="row"><b>Damga</b><b>${stamps}/10</b></div><div class="progress"><i style="width:${stamps*10}%"></i></div><div class="actions"><button onclick="go('scan')">Kartta işlem yap</button></div></div>`}
+function mycard(){$('view').innerHTML=`<h1>Sadakat Kartım</h1><p class="sub">Mira Kuaför ile sadakat yolculuğun.</p><div class="loyalty"><small>MİRA KUAFÖR · KAHVE PROGRAMI</small><h2>Zehra Vural</h2><p>Her ziyaretinde damga kazan.</p><div class="dots">${Array.from({length:10},(_,i)=>`<i class="${i<stamps?'filled':''}">${i<stamps?'✓':''}</i>`).join('')}</div><b>${stamps}/10 damga</b><p style="color:#d6e6dd;font-size:13px">Ödül: 1 ücretsiz kahve</p></div><div class="panel" style="max-width:470px;text-align:center"><div class="qr"></div><b>Kart QR kodun</b><p class="hint">Kasiyerin demo tarama akışında kullanılır; gerçek QR değildir.</p></div>`}
+function customerRewards(){$('view').innerHTML=`<h1>Ödüllerim</h1><p class="sub">Kazandığın ve kullanabileceğin ödüller.</p><div class="panel"><span class="tag">${rewards?'Kullanıma hazır':'Henüz kazanılmadı'}</span><h3 style="margin-top:12px">1 ücretsiz kahve</h3><p class="muted">10 damga tamamlandığında kazanılır.</p><b>Kullanılabilir ödül: ${rewards}</b></div>`}
+function profile(){$('view').innerHTML=`<h1>Profilim</h1><p class="sub">Hesap bilgilerin.</p><div class="panel"><h3>Zehra Vural</h3><p>demo@damgio.app</p><p class="muted">Müşteri hesabı · Demo profil</p></div>`}
+function openModal(){$('modal').classList.add('show')}function closeModal(){$('modal').classList.remove('show')}
+function saveProgram(){let name=$('pname').value.trim(),required=Number($('preq').value),reward=$('preward').value.trim();if(!name||required<2||!reward){alert('Tüm alanları doğru doldur.');return}programs.push({name,required,reward});closeModal();ownerPrograms()}
+function logout(){$('app').classList.add('hidden');$('login').classList.remove('hidden');$('roleArea').classList.add('hidden');role=''}
+</script></body></html>

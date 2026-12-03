@@ -13,7 +13,8 @@ struct DamgioApp: App {
         .modelContainer(for: [
             Shop.self,
             Program.self,
-            StampCard.self
+            StampCard.self,
+            StampEvent.self
         ])
     }
 }

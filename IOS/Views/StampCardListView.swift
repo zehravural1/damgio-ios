@@ -66,6 +66,14 @@ struct StampCardListView: View {
                             Text("Toplam kazanılan damga: \(card.lifetimeStamps)")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+
+                            if let cardID = card.cardID {
+                                QRCodeView(payload: cardID.uuidString)
+                            } else {
+                                Text("Kart kimliği henüz oluşturulmadı.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                     .padding(.vertical, 8)
