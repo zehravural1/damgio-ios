@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 
 @main
@@ -13,7 +13,9 @@ struct DamgioApp: App {
         .modelContainer(for: [
             Shop.self,
             Program.self,
-            StampCard.self
+            StampCard.self,
+            StampEvent.self,
+            ShopMember.self
         ])
     }
 }
@@ -67,7 +69,7 @@ struct RoleHomeView: View {
             DashboardView()
 
         case .cashier:
-            CashierStampView()
+            CashierHomeView(email: customerEmail)
 
         case .customer:
             StampCardListView(customerEmail: customerEmail)

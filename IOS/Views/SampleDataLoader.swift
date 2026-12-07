@@ -7,15 +7,36 @@ struct SampleDataLoader: ViewModifier {
     func body(content: Content) -> some View {
         content.task {
             do {
-                let descriptor = FetchDescriptor<Shop>()
-                let existingShops = try context.fetch(descriptor)
+                let existingShops = try context.fetch(FetchDescriptor<Shop>())
 
-                guard existingShops.isEmpty else { return }
+                guard !existingShops.isEmpty else {
+                    try SampleData.createSampleData(context: context)
+                    return
+                }
 
-                try SampleData.createSampleData(context: context)
+                // 6. hafta öncesi kurulmuş verileri tamamla.
+                try upgradeExistingData(firstShop: existingShops.first)
             } catch {
                 print("Örnek veriler eklenemedi: \(error)")
             }
+        }
+    }
+
+    private func upgradeExistingData(firstShop: Shop?) throws {
+        var changed = false
+
+        if try context.fetchCount(FetchDescriptor<ShopMember>()) == 0 {
+            SampleData.createSampleMembers(shop: firstShop, context: context)
+            changed = true
+        }
+
+        for card in try context.fetch(FetchDescriptor<StampCard>()) where card.cardCode.isEmpty {
+            card.cardCode = StampCard.makeCode()
+            changed = true
+        }
+
+        if changed {
+            try context.save()
         }
     }
 }

@@ -22,3 +22,22 @@ Kâğıt damga kartlarını dijital ortama taşıyarak müşterilerin damgaları
 
 ## Geliştirme Durumu
 
+| Hafta | Durum |
+|---|---|
+| 1 | Xcode projesi, SwiftUI iskelet, rol modeli ✅ |
+| 2 | SwiftData modeli (Shop, Program, StampCard), örnek veri ✅ |
+| 3 | Giriş ekranı, Admin paneli, Shop/Program ekleme-düzenleme ✅ |
+| 4 | Müşteri kart cüzdanı, damga ekleme, ödül döngüsü ✅ |
+| 6 | StampEvent geçmişi, kasiyer yetki ekranları, QR ile kart bulma ✅ — ayrıntılar: [Hafta06-Notlar.md](Hafta06-Notlar.md) |
+
+### Demo hesapları
+
+- Müşteri: `demo@damgio.app`
+- Kasiyer (tüm yetkiler): `kasa@damgio.app`
+- Kasiyer (sadece damga): `stajyer@damgio.app`
+- İşletme Sahibi: herhangi bir e-posta
+
+Kamera ile QR okuma için target ayarlarına `NSCameraUsageDescription` eklenmelidir.
+
+### Proje kaynakları
+

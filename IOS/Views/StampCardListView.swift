@@ -1,20 +1,29 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 
 struct StampCardListView: View {
     @Query private var cards: [StampCard]
 
-    init(customerEmail: String) {
-        let normalizedEmail = customerEmail
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
+    private let isCustomerView: Bool
 
-        _cards = Query(
-            filter: #Predicate<StampCard> { card in
-                card.customerEmail == normalizedEmail
-            },
-            sort: [SortDescriptor(\StampCard.customerName)]
-        )
+    /// `customerEmail` verilirse müşterinin kendi kartları, nil ise (işletme sahibi) tüm kartlar.
+    init(customerEmail: String? = nil) {
+        isCustomerView = customerEmail != nil
+
+        if let customerEmail {
+            let normalizedEmail = customerEmail
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
+
+            _cards = Query(
+                filter: #Predicate<StampCard> { card in
+                    card.customerEmail == normalizedEmail
+                },
+                sort: [SortDescriptor(\StampCard.customerName)]
+            )
+        } else {
+            _cards = Query(sort: [SortDescriptor(\StampCard.customerName)])
+        }
     }
 
     var body: some View {
@@ -27,7 +36,15 @@ struct StampCardListView: View {
                 )
             } else {
                 List(cards) { card in
+                    NavigationLink {
+                        CustomerCardDetailView(card: card)
+                    } label: {
                     VStack(alignment: .leading, spacing: 12) {
+                        if !isCustomerView {
+                            Text(card.customerName)
+                                .font(.title3.bold())
+                        }
+
                         Text(card.program?.shop?.name ?? "İşletme belirtilmemiş")
                             .font(.headline)
 
@@ -69,9 +86,10 @@ struct StampCardListView: View {
                         }
                     }
                     .padding(.vertical, 8)
+                    }
                 }
             }
         }
-        .navigationTitle("Sadakat Kartlarım")
+        .navigationTitle(isCustomerView ? "Sadakat Kartlarım" : "Müşteri Kartları")
     }
 }

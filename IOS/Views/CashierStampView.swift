@@ -1,14 +1,21 @@
 ﻿import SwiftUI
 import SwiftData
 
+/// Kasiyerin erişebildiği müşteri kartları (yalnızca kendi şubesi).
 struct CashierStampView: View {
-    @Environment(\.modelContext) private var modelContext
+    let member: ShopMember?
 
     @Query(sort: \StampCard.customerName)
-    private var cards: [StampCard]
+    private var allCards: [StampCard]
 
-    @State private var errorMessage = ""
-    @State private var showError = false
+    init(member: ShopMember? = nil) {
+        self.member = member
+    }
+
+    private var cards: [StampCard] {
+        guard let member else { return allCards }
+        return allCards.filter { member.canAccess($0) }
+    }
 
     var body: some View {
         List {
@@ -20,62 +27,26 @@ struct CashierStampView: View {
             }
 
             ForEach(cards) { card in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(card.customerName)
-                        .font(.headline)
+                NavigationLink {
+                    CashierCardDetailView(card: card, member: member)
+                } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(card.customerName)
+                            .font(.headline)
 
-                    if let program = card.program {
-                        Text(program.name)
+                        Text(card.program?.name ?? "Program belirtilmemiş")
                             .font(.subheadline)
-
-                        Text("Damga: \(card.stampCount)/\(program.requiredStamps)")
-                            .font(.subheadline)
-
-                        Text("Kullanılabilir ödül: \(card.availableRewards)")
-                            .font(.subheadline)
-
-                        Button("Damga ekle") {
-                            do {
-                                try StampCardService.addStamp(
-                                    to: card,
-                                    context: modelContext
-                                )
-                            } catch {
-                                errorMessage = error.localizedDescription
-                                showError = true
-                            }
-                        }
-                        .disabled(
-                            program.requiredStamps <= 0 ||
-                            card.stampCount >= program.requiredStamps
-                        )
-
-                        Button("Ödülü kullan") {
-                            do {
-                                try StampCardService.redeemReward(
-                                    for: card,
-                                    context: modelContext
-                                )
-                            } catch {
-                                errorMessage = error.localizedDescription
-                                showError = true
-                            }
-                        }
-                        .disabled(card.availableRewards <= 0)
-                        .tint(.green)
-                    } else {
-                        Text("Bu karta bağlı program bulunamadı.")
                             .foregroundStyle(.secondary)
+
+                        if let program = card.program {
+                            Text("Damga \(card.stampCount)/\(program.requiredStamps) · Ödül \(card.availableRewards)")
+                                .font(.caption)
+                        }
                     }
+                    .padding(.vertical, 4)
                 }
-                .padding(.vertical, 8)
             }
         }
-        .navigationTitle("Kasiyer Paneli")
-        .alert("İşlem yapılamadı", isPresented: $showError) {
-            Button("Tamam", role: .cancel) { }
-        } message: {
-            Text(errorMessage)
-        }
+        .navigationTitle("Müşteri Kartları")
     }
 }

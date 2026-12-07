@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct LoginView: View {
     @State private var email = ""
@@ -40,6 +40,11 @@ struct LoginView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(!canContinue)
+
+            Text("Demo hesaplar — Müşteri: demo@damgio.app · Kasiyer: kasa@damgio.app · Kısıtlı kasiyer: stajyer@damgio.app (şifre herhangi)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
 
             Text("Bu sürümde giriş ekranı demo amaçlıdır. Gerçek hesap doğrulaması yapılmaz.")
                 .font(.caption)

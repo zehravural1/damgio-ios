@@ -6,6 +6,11 @@ enum StampCardServiceError: LocalizedError {
     case invalidStampRequirement
     case rewardMustBeRedeemedFirst
     case noRewardAvailable
+    case permissionDenied(CashierPermission)
+    case inactiveMember
+    case cardNotFound
+    case cardBelongsToAnotherShop
+    case emptyCode
 
     var errorDescription: String? {
         switch self {
@@ -17,16 +22,32 @@ enum StampCardServiceError: LocalizedError {
             return "Yeni damga eklemeden önce kazanılan ödül kullanılmalı."
         case .noRewardAvailable:
             return "Kullanılabilecek bir ödül bulunmuyor."
+        case .permissionDenied(let permission):
+            return "Bu işlem için yetkin yok: \(permission.title.lowercased()). İşletme sahibiyle görüş."
+        case .inactiveMember:
+            return "Kasiyer hesabın pasif durumda."
+        case .cardNotFound:
+            return "Bu koda ait bir sadakat kartı bulunamadı."
+        case .cardBelongsToAnotherShop:
+            return "Bu kart başka bir işletmeye ait."
+        case .emptyCode:
+            return "Bir kart kodu gir veya QR okut."
         }
     }
 }
 
 enum StampCardService {
 
+    // MARK: - Damga / ödül
+
+    /// `member` nil ise işlem işletme sahibi (admin) adına yapılır ve yetki kontrolü atlanır.
     static func addStamp(
         to card: StampCard,
+        by member: ShopMember? = nil,
         context: ModelContext
     ) throws {
+        try checkPermission(.addStamp, member: member, card: card)
+
         guard let program = card.program else {
             throw StampCardServiceError.programNotFound
         }
@@ -46,13 +67,17 @@ enum StampCardService {
             card.availableRewards += 1
         }
 
+        recordEvent(.stampAdded, card: card, member: member, context: context)
         try context.save()
     }
 
     static func redeemReward(
         for card: StampCard,
+        by member: ShopMember? = nil,
         context: ModelContext
     ) throws {
+        try checkPermission(.redeemReward, member: member, card: card)
+
         guard card.availableRewards > 0 else {
             throw StampCardServiceError.noRewardAvailable
         }
@@ -60,6 +85,75 @@ enum StampCardService {
         card.availableRewards -= 1
         card.stampCount = 0
 
+        recordEvent(.rewardRedeemed, card: card, member: member, context: context)
         try context.save()
+    }
+
+    // MARK: - QR ile kart bulma
+
+    static func findCard(
+        code input: String,
+        for member: ShopMember? = nil,
+        context: ModelContext
+    ) throws -> StampCard {
+        let code = StampCard.normalizeCode(input)
+
+        guard !code.isEmpty else {
+            throw StampCardServiceError.emptyCode
+        }
+
+        let descriptor = FetchDescriptor<StampCard>(
+            predicate: #Predicate<StampCard> { card in
+                card.cardCode == code
+            }
+        )
+
+        guard let card = try context.fetch(descriptor).first else {
+            throw StampCardServiceError.cardNotFound
+        }
+
+        if let member, !member.canAccess(card) {
+            throw StampCardServiceError.cardBelongsToAnotherShop
+        }
+
+        return card
+    }
+
+    // MARK: - Yardımcılar
+
+    private static func checkPermission(
+        _ permission: CashierPermission,
+        member: ShopMember?,
+        card: StampCard
+    ) throws {
+        guard let member else { return }
+
+        guard member.isActive else {
+            throw StampCardServiceError.inactiveMember
+        }
+
+        guard member.can(permission) else {
+            throw StampCardServiceError.permissionDenied(permission)
+        }
+
+        guard member.canAccess(card) else {
+            throw StampCardServiceError.cardBelongsToAnotherShop
+        }
+    }
+
+    private static func recordEvent(
+        _ type: StampEventType,
+        card: StampCard,
+        member: ShopMember?,
+        context: ModelContext
+    ) {
+        let event = StampEvent(
+            type: type,
+            performedByName: member?.name ?? "İşletme Sahibi",
+            performedByEmail: member?.email ?? "",
+            stampCountAfter: card.stampCount,
+            card: card
+        )
+        context.insert(event)
     }
 }

@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 
 struct DashboardView: View {
     var body: some View {
@@ -13,6 +13,14 @@ struct DashboardView: View {
 
             NavigationLink("Müşteri Kartları") {
                 StampCardListView()
+            }
+
+            NavigationLink("Kasiyer Yetkileri") {
+                CashierPermissionsView()
+            }
+
+            NavigationLink("İşlem Geçmişi") {
+                StampEventHistoryView()
             }
         }
         .navigationTitle("Damgio Yönetimi")
