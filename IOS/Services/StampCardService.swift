@@ -11,6 +11,7 @@ enum StampCardServiceError: LocalizedError {
     case cardNotFound
     case cardBelongsToAnotherShop
     case emptyCode
+    case undoNotAllowed
 
     var errorDescription: String? {
         switch self {
@@ -32,6 +33,8 @@ enum StampCardServiceError: LocalizedError {
             return "Bu kart başka bir işletmeye ait."
         case .emptyCode:
             return "Bir kart kodu gir veya QR okut."
+        case .undoNotAllowed:
+            return "Bu işlem artık geri alınamaz."
         }
     }
 }
@@ -86,6 +89,44 @@ enum StampCardService {
         card.stampCount = 0
 
         recordEvent(.rewardRedeemed, card: card, member: member, context: context)
+        try context.save()
+    }
+
+    // MARK: - Geri alma (Hafta 7)
+
+    /// Son damga, eklendikten sonra bu süre içinde geri alınabilir.
+    static let undoWindow: TimeInterval = 10
+
+    /// Yanlışlıkla eklenen son damgayı geri alır. Yalnızca kartın en son işlemi,
+    /// aynı kişi tarafından ve `undoWindow` içinde eklenmiş bir damgaysa çalışır.
+    /// Damga 10/10'u tamamlayıp ödül kazandırdıysa o ödül de geri alınır.
+    static func undoLastStamp(
+        on card: StampCard,
+        by member: ShopMember? = nil,
+        context: ModelContext
+    ) throws {
+        try checkPermission(.addStamp, member: member, card: card)
+
+        guard let event = card.sortedEvents.first,
+              event.type == .stampAdded,
+              Date.now.timeIntervalSince(event.createdAt) <= undoWindow,
+              event.performedByEmail == (member?.email ?? ""),
+              card.stampCount > 0
+        else {
+            throw StampCardServiceError.undoNotAllowed
+        }
+
+        if let program = card.program,
+           card.stampCount == program.requiredStamps,
+           card.availableRewards > 0 {
+            card.availableRewards -= 1
+        }
+
+        card.stampCount -= 1
+        card.lifetimeStamps = max(card.lifetimeStamps - 1, 0)
+
+        card.events.removeAll { $0.persistentModelID == event.persistentModelID }
+        context.delete(event)
         try context.save()
     }
 

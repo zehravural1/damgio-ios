@@ -91,5 +91,11 @@ struct StampCardListView: View {
             }
         }
         .navigationTitle(isCustomerView ? "Sadakat Kartlarım" : "Müşteri Kartları")
+        .task {
+            // Hafta 7: müşteri ilk girişte damga / ödül bildirimlerine izin verir.
+            if isCustomerView {
+                await NotificationService.shared.requestAuthorization()
+            }
+        }
     }
 }

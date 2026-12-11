@@ -6,27 +6,42 @@ import AVFoundation
 ///
 /// Gerekli ayar: Target → Info → "Privacy - Camera Usage Description"
 /// (NSCameraUsageDescription) = "Müşteri kartındaki QR kodu okumak için kamera kullanılır."
+///
+/// Hafta 7: Damgio kartı olmayan QR kodlar reddedilir ve tarama sürer (`onInvalid`);
+/// fener açılıp kapatılabilir (`torchOn`).
 struct QRScannerView: UIViewControllerRepresentable {
     var onCode: (String) -> Void
     var onError: (String) -> Void
+    var onInvalid: (String) -> Void = { _ in }
+    var torchOn = false
 
     func makeUIViewController(context: Context) -> QRScannerViewController {
         let controller = QRScannerViewController()
         controller.onCode = onCode
         controller.onError = onError
+        controller.onInvalid = onInvalid
         return controller
     }
 
-    func updateUIViewController(_ uiViewController: QRScannerViewController, context: Context) { }
+    func updateUIViewController(_ uiViewController: QRScannerViewController, context: Context) {
+        uiViewController.setTorch(torchOn)
+    }
+
+    /// Cihazda fener (flaş) var mı? Simülatörde yok.
+    static var hasTorch: Bool {
+        AVCaptureDevice.default(for: .video)?.hasTorch ?? false
+    }
 }
 
 final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     var onCode: ((String) -> Void)?
     var onError: ((String) -> Void)?
+    var onInvalid: ((String) -> Void)?
 
     private let session = AVCaptureSession()
     private var previewLayer: AVCaptureVideoPreviewLayer?
     private var didReportCode = false
+    private var lastInvalidValue: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -59,6 +74,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        setTorch(false)
         if session.isRunning {
             session.stopRunning()
         }
@@ -109,9 +125,38 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
             return
         }
 
+        // Damgio kartı olmayan QR (ör. bir web sitesi) okunduysa uyar, taramaya devam et.
+        guard StampCard.normalizeCode(value).hasPrefix("DMG-") else {
+            if value != lastInvalidValue {
+                lastInvalidValue = value
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                onInvalid?(value)
+            }
+            return
+        }
+
         didReportCode = true
+        setTorch(false)
         session.stopRunning()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         onCode?(value)
+    }
+
+    /// Feneri açar / kapatır. Fener yoksa sessizce hiçbir şey yapmaz.
+    func setTorch(_ on: Bool) {
+        guard let device = AVCaptureDevice.default(for: .video),
+              device.hasTorch,
+              (device.torchMode == .on) != on
+        else {
+            return
+        }
+
+        do {
+            try device.lockForConfiguration()
+            device.torchMode = on ? .on : .off
+            device.unlockForConfiguration()
+        } catch {
+            onError?("Fener açılamadı.")
+        }
     }
 }

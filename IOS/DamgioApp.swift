@@ -3,6 +3,11 @@ import SwiftData
 
 @main
 struct DamgioApp: App {
+    init() {
+        // Hafta 7: uygulama öndeyken de bildirim banner'ı görünsün.
+        NotificationService.shared.configure()
+    }
+
     var body: some Scene {
         WindowGroup {
             NavigationStack {

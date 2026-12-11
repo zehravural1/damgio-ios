@@ -64,7 +64,10 @@ private struct CashierPanel: View {
                 NavigationLink {
                     CashierFindCardView(member: member)
                 } label: {
-                    Label("QR ile Kart Bul", systemImage: "qrcode.viewfinder")
+                    Label(
+                        NFCCardService.isAvailable ? "Kart Okut (QR / NFC)" : "Kart Okut (QR)",
+                        systemImage: "qrcode.viewfinder"
+                    )
                 }
 
                 NavigationLink {

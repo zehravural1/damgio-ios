@@ -29,6 +29,7 @@ Kâğıt damga kartlarını dijital ortama taşıyarak müşterilerin damgaları
 | 3 | Giriş ekranı, Admin paneli, Shop/Program ekleme-düzenleme ✅ |
 | 4 | Müşteri kart cüzdanı, damga ekleme, ödül döngüsü ✅ |
 | 6 | StampEvent geçmişi, kasiyer yetki ekranları, QR ile kart bulma ✅ — ayrıntılar: [Hafta06-Notlar.md](Hafta06-Notlar.md) |
+| 7 | NFC okuma/yazma, QR akışının cilası (çerçeve, fener, hatalı QR uyarısı, son okutulanlar), bildirimler, geri bildirim UX (banner, geri al, onay) ✅ — ayrıntılar: [Hafta07-Notlar.md](Hafta07-Notlar.md) |
 
 ### Demo hesapları
 
@@ -38,6 +39,7 @@ Kâğıt damga kartlarını dijital ortama taşıyarak müşterilerin damgaları
 - İşletme Sahibi: herhangi bir e-posta
 
 Kamera ile QR okuma için target ayarlarına `NSCameraUsageDescription` eklenmelidir.
+NFC için `NFCReaderUsageDescription` ve "Near Field Communication Tag Reading" yeteneği gerekir (ücretli geliştirici hesabı; yoksa NFC düğmeleri pasif kalır).
 
 ### Proje kaynakları
 
