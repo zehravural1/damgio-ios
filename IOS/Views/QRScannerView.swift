@@ -14,12 +14,16 @@ struct QRScannerView: UIViewControllerRepresentable {
     var onError: (String) -> Void
     var onInvalid: (String) -> Void = { _ in }
     var torchOn = false
+    /// Hafta 8: hangi QR içeriklerinin kabul edileceği. Varsayılan: çevrimdışı Damgio kartı (DMG-…).
+    /// Sunucu modu kart numarası ve tokmak adresi için kendi kontrolünü verir.
+    var accepts: (String) -> Bool = QRScannerViewController.isOfflineCardCode
 
     func makeUIViewController(context: Context) -> QRScannerViewController {
         let controller = QRScannerViewController()
         controller.onCode = onCode
         controller.onError = onError
         controller.onInvalid = onInvalid
+        controller.accepts = accepts
         return controller
     }
 
@@ -37,6 +41,11 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     var onCode: ((String) -> Void)?
     var onError: ((String) -> Void)?
     var onInvalid: ((String) -> Void)?
+    var accepts: (String) -> Bool = QRScannerViewController.isOfflineCardCode
+
+    nonisolated static func isOfflineCardCode(_ value: String) -> Bool {
+        StampCard.normalizeCode(value).hasPrefix("DMG-")
+    }
 
     private let session = AVCaptureSession()
     private var previewLayer: AVCaptureVideoPreviewLayer?
@@ -126,7 +135,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         }
 
         // Damgio kartı olmayan QR (ör. bir web sitesi) okunduysa uyar, taramaya devam et.
-        guard StampCard.normalizeCode(value).hasPrefix("DMG-") else {
+        guard accepts(value) else {
             if value != lastInvalidValue {
                 lastInvalidValue = value
                 UINotificationFeedbackGenerator().notificationOccurred(.warning)

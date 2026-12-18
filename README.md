@@ -30,8 +30,14 @@ Kâğıt damga kartlarını dijital ortama taşıyarak müşterilerin damgaları
 | 4 | Müşteri kart cüzdanı, damga ekleme, ödül döngüsü ✅ |
 | 6 | StampEvent geçmişi, kasiyer yetki ekranları, QR ile kart bulma ✅ — ayrıntılar: [Hafta06-Notlar.md](Hafta06-Notlar.md) |
 | 7 | NFC okuma/yazma, QR akışının cilası (çerçeve, fener, hatalı QR uyarısı, son okutulanlar), bildirimler, geri bildirim UX (banner, geri al, onay) ✅ — ayrıntılar: [Hafta07-Notlar.md](Hafta07-Notlar.md) |
+| 8 | Damgio Portal API entegrasyonu: JWT giriş (Keychain), müşteri kartları ve geçmişi, QR ile damga alma, kasiyer damga/ödül işlemleri ✅ — ayrıntılar: [Hafta08-Notlar.md](Hafta08-Notlar.md) |
 
 ### Demo hesapları
+
+Sunucu modu (Hafta 8, portal seed): `musteri@damgio.com` / `Musteri123*`, `kasiyer@damgio.com` / `Kasiyer123*`, `admin@damgio.com` / `Admin123*`. Kurulum: [Hafta08-Notlar.md](Hafta08-Notlar.md).
+
+Çevrimdışı demo:
+
 
 - Müşteri: `demo@damgio.app`
 - Kasiyer (tüm yetkiler): `kasa@damgio.app`

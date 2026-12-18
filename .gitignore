@@ -1,0 +1,14 @@
+# IDE / sistem
+.idea/
+.DS_Store
+xcuserdata/
+
+# Yerel yedek dosyaları
+*.backup
+*.backup2
+*-backup
+*.before-*
+
+# Python
+__pycache__/
+*.pyc

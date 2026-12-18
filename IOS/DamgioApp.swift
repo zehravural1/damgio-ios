@@ -8,11 +8,15 @@ struct DamgioApp: App {
         NotificationService.shared.configure()
     }
 
+    /// Hafta 8: sunucu (Damgio Portal API) oturumu.
+    @State private var auth = AuthStore()
+
     var body: some Scene {
         WindowGroup {
             NavigationStack {
                 WelcomeView()
             }
+            .environment(auth)
             .modifier(SampleDataLoader())
         }
         .modelContainer(for: [
@@ -35,10 +39,26 @@ struct WelcomeView: View {
             Text("Dijital sadakat kartın")
                 .font(.headline)
 
-            NavigationLink("Devam et") {
-                LoginView()
+            NavigationLink {
+                OnlineRootView()
+            } label: {
+                Label("Sunucuya bağlan", systemImage: "network")
+                    .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+
+            NavigationLink {
+                LoginView()
+            } label: {
+                Label("Çevrimdışı demo", systemImage: "iphone")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+
+            Text("Sunucu modu Damgio Portal API'sini kullanır. Çevrimdışı demo cihazdaki örnek verilerle çalışır.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
         }
         .padding()
         .navigationTitle("Damgio")
