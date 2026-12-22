@@ -43,7 +43,7 @@ struct CashierPermissionsView: View {
                         HStack(spacing: 12) {
                             ForEach(CashierPermission.allCases) { permission in
                                 Image(systemName: permission.systemImage)
-                                    .foregroundStyle(member.can(permission) ? Color.green : Color.gray.opacity(0.35))
+                                    .foregroundStyle(member.can(permission) ? Color.damgioGreen : Color.gray.opacity(0.35))
                                     .accessibilityLabel("\(permission.title): \(member.can(permission) ? "açık" : "kapalı")")
                             }
                         }

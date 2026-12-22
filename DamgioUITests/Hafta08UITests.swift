@@ -13,12 +13,15 @@ final class Hafta08UITests: DamgioUITestCase {
         shot("20-kasiyer-damga")
 
         login(email: "demo@damgio.app", role: "Müşteri")
+        tapText("Coffee House")
         waitForStamps("4/10")
         shot("21-musteri-gordu")
 
         login(email: "sahip@damgio.app", role: "İşletme Sahibi")
         tapText("İşlem Geçmişi")
-        waitFor(app.staticTexts["4 işlem"])
+        // Satır tek öğe olarak okunur: tür, müşteri, kasiyer, saat ve damga sayısı.
+        waitFor(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Zehra", "4/10")).firstMatch)
         shot("22-yonetici-gecmis")
         goBack()
 

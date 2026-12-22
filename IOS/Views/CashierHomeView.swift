@@ -93,7 +93,7 @@ private struct CashierPanel: View {
                         Text(permission.title)
                     } icon: {
                         Image(systemName: allowed ? "checkmark.circle.fill" : "xmark.circle")
-                            .foregroundStyle(allowed ? Color.green : Color.red)
+                            .foregroundStyle(allowed ? Color.damgioGreen : Color.red)
                     }
                     .accessibilityLabel("\(permission.title): \(allowed ? "açık" : "kapalı")")
                 }
