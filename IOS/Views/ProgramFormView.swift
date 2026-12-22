@@ -65,6 +65,11 @@ struct ProgramFormView: View {
                     context.insert(newProgram)
                 }
 
+                if let program {
+                    try? StampCardService.applyRequirementChange(for: program, context: context)
+                } else {
+                    try? context.save()
+                }
                 dismiss()
             }
             .disabled(

@@ -7,6 +7,13 @@ struct SampleDataLoader: ViewModifier {
     func body(content: Content) -> some View {
         content.task {
             do {
+                #if DEBUG
+                // Arayüz testleri "-resetData YES" ile temiz veriyle başlar.
+                if UserDefaults.standard.bool(forKey: "resetData") {
+                    try resetAllData()
+                }
+                #endif
+
                 let existingShops = try context.fetch(FetchDescriptor<Shop>())
 
                 guard !existingShops.isEmpty else {
@@ -21,6 +28,17 @@ struct SampleDataLoader: ViewModifier {
             }
         }
     }
+
+    #if DEBUG
+    private func resetAllData() throws {
+        for event in try context.fetch(FetchDescriptor<StampEvent>()) { context.delete(event) }
+        for card in try context.fetch(FetchDescriptor<StampCard>()) { context.delete(card) }
+        for member in try context.fetch(FetchDescriptor<ShopMember>()) { context.delete(member) }
+        for program in try context.fetch(FetchDescriptor<Program>()) { context.delete(program) }
+        for shop in try context.fetch(FetchDescriptor<Shop>()) { context.delete(shop) }
+        try context.save()
+    }
+    #endif
 
     private func upgradeExistingData(firstShop: Shop?) throws {
         var changed = false

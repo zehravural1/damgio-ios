@@ -89,6 +89,26 @@ enum StampCardService {
         try context.save()
     }
 
+    /// Programın damga hedefi düşürülünce hedefi zaten geçmiş kartlara ödülünü verir.
+    /// Aksi hâlde bu kartlara ne damga eklenebilir ne de ödül kullandırılabilirdi.
+    static func applyRequirementChange(
+        for program: Program,
+        context: ModelContext
+    ) throws {
+        let programID = program.persistentModelID
+
+        for card in try context.fetch(FetchDescriptor<StampCard>())
+        where card.program?.persistentModelID == programID
+            && card.stampCount >= program.requiredStamps {
+            card.stampCount = program.requiredStamps
+            if card.availableRewards == 0 {
+                card.availableRewards = 1
+            }
+        }
+
+        try context.save()
+    }
+
     // MARK: - QR ile kart bulma
 
     static func findCard(
@@ -102,11 +122,12 @@ enum StampCardService {
             throw StampCardServiceError.emptyCode
         }
 
-        let descriptor = FetchDescriptor<StampCard>(
+        var descriptor = FetchDescriptor<StampCard>(
             predicate: #Predicate<StampCard> { card in
                 card.cardCode == code
             }
         )
+        descriptor.fetchLimit = 1
 
         guard let card = try context.fetch(descriptor).first else {
             throw StampCardServiceError.cardNotFound

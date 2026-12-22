@@ -7,14 +7,20 @@ struct StampEventHistoryView: View {
     let card: StampCard?
     let shop: Shop?
 
-    @Query(sort: \StampEvent.createdAt, order: .reverse)
-    private var allEvents: [StampEvent]
+    @Query private var allEvents: [StampEvent]
 
     @State private var filter: HistoryFilter = .all
 
     init(card: StampCard? = nil, shop: Shop? = nil) {
         self.card = card
         self.shop = shop
+
+        // Satırlar kart adını gösterdiği için kartları tek sorguda birlikte getir.
+        var descriptor = FetchDescriptor<StampEvent>(
+            sortBy: [SortDescriptor(\StampEvent.createdAt, order: .reverse)]
+        )
+        descriptor.relationshipKeyPathsForPrefetching = [\.card]
+        _allEvents = Query(descriptor)
     }
 
     enum HistoryFilter: String, CaseIterable, Identifiable {
@@ -49,6 +55,9 @@ struct StampEventHistoryView: View {
     }
 
     var body: some View {
+        // Filtreyi her çizimde bir kez çalıştır.
+        let events = self.events
+
         List {
             Section {
                 Picker("Filtre", selection: $filter) {
@@ -84,7 +93,7 @@ struct StampEventRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: event.type.systemImage)
-                .foregroundStyle(event.type == .stampAdded ? Color.green : Color.orange)
+                .foregroundStyle(event.type == .stampAdded ? Color.damgioGreen : Color.orange)
                 .frame(width: 26)
 
             VStack(alignment: .leading, spacing: 3) {

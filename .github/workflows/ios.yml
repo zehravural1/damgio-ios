@@ -41,7 +41,7 @@ jobs:
             -derivedDataPath build-test -resultBundlePath sonuc.xcresult CODE_SIGNING_ALLOWED=NO \
             > test.log 2>&1 || STATUS=$?
           kill -INT $REC || true; wait $REC || true
-          grep -E "error:|Test Case|TEST |BANT" test.log || tail -60 test.log
+          grep -E "error:|Test Case|TEST |DENETIM|OLCUM" test.log || tail -60 test.log
           xcrun xcresulttool export attachments --path sonuc.xcresult --output-path cikti/ekranlar || true
           python3 - <<'PY'
           import json, os
