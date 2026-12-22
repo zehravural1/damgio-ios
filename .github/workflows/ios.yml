@@ -1,0 +1,64 @@
+name: iOS derleme ve test
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Uygulamayı derle
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild build -project Damgio.xcodeproj -scheme Damgio \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E "error:|warning:|BUILD" || { tail -60 build.log; exit 1; }
+          mkdir -p cikti
+          ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/Damgio.app cikti/Damgio-simulator.zip
+
+      - name: Simülatörde test et ve kaydet
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=[x for r,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS-' in r for x in v if x['name'].startswith('iPhone')]
+          p=[x for x in d if x['name'] in ('iPhone 16','iPhone 17')] or d
+          print(p[-1]['udid'])")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force cikti/test-kaydi.mp4 &
+          REC=$!
+          STATUS=0
+          xcodebuild test -project Damgio.xcodeproj -scheme Damgio -destination "id=$UDID" \
+            -derivedDataPath build-test -resultBundlePath sonuc.xcresult CODE_SIGNING_ALLOWED=NO \
+            > test.log 2>&1 || STATUS=$?
+          kill -INT $REC || true; wait $REC || true
+          grep -E "error:|Test Case|TEST |BANT" test.log || tail -60 test.log
+          xcrun xcresulttool export attachments --path sonuc.xcresult --output-path cikti/ekranlar || true
+          python3 - <<'PY'
+          import json, os
+          d = 'cikti/ekranlar'
+          for t in json.load(open(d + '/manifest.json')):
+              for a in t['attachments']:
+                  n = a['suggestedHumanReadableName'].split('_')[0]
+                  os.rename(f"{d}/{a['exportedFileName']}", f"{d}/{n}{os.path.splitext(a['exportedFileName'])[1]}")
+          PY
+          for f in cikti/ekranlar/[0-9]*.png; do
+            sips -s format jpeg -s formatOptions 45 -Z 620 "$f" --out /tmp/k.jpg >/dev/null
+            echo "EKRAN $(basename "$f" .png) $(base64 -i /tmp/k.jpg | tr -d '\n')"
+          done
+          exit $STATUS
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: damgio-ios
+          path: cikti
