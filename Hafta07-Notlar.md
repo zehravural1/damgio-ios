@@ -9,14 +9,17 @@
 
 Tarayıcı prototipi: `Preview/dashboard_week7.html`
 
-## Xcode'da yapılacaklar
+## Çalıştırma
 
-1. Yeni 5 Swift dosyasını target'a ekle.
-2. Target → Info: `NSCameraUsageDescription` ve `NFCReaderUsageDescription` ("Müşteri kartındaki NFC etiketini okumak için kullanılır.").
-3. Signing & Capabilities → **Near Field Communication Tag Reading**. Bu yetki ücretli Apple Developer hesabı ister.
+- **Mac'te:** `Damgio.xcodeproj` dosyasını Xcode 15 veya üstüyle aç, bir iPhone simülatörü seç, Run'a bas. Kamera izni açıklaması projede tanımlı.
+- **Gerçek iPhone'da:** Target → Signing & Capabilities → Team bölümünde kendi Apple hesabını seç.
+- **Mac olmadan:** Her push'ta GitHub Actions uygulamayı derler, `DamgioUITests` akışını simülatörde çalıştırır. Actions çıktısındaki `Damgio-simulator.zip` Appetize'a yüklenebilir.
+- Yeni Swift dosyası eklenince `python Tools/proje_olustur.py` proje dosyasını günceller.
+
+NFC'yi açmak için: Signing & Capabilities → **Near Field Communication Tag Reading** (ücretli Apple Developer hesabı ister) ve Info → `NFCReaderUsageDescription`. İkisi eklenmediği sürece uygulama "NFC bu cihazda kullanılamıyor" gösterir.
 
 ## Sınırlar
 
-- NFC simülatörde çalışmaz; NFC destekli iPhone ve NDEF yazılmış etiket gerekir.
+- NFC ve kamera simülatörde çalışmaz; kart kodu elle girilir.
 - Bildirimler yereldir: işlemin yapıldığı cihazda görünür. Müşterinin ayrı telefonuna göndermek için sunucu ve APNs gerekir.
-- Swift kodu henüz Xcode'da derlenip gerçek cihazda denenmedi.
+- NFC ve kamerayla QR okuma gerçek cihazda henüz denenmedi.

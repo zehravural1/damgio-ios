@@ -43,6 +43,18 @@ jobs:
           kill -INT $REC || true; wait $REC || true
           grep -E "error:|Test Case|TEST " test.log || tail -60 test.log
           xcrun xcresulttool export attachments --path sonuc.xcresult --output-path cikti/ekranlar || true
+          python3 - <<'PY'
+          import json, os
+          d = 'cikti/ekranlar'
+          for t in json.load(open(d + '/manifest.json')):
+              for a in t['attachments']:
+                  n = a['suggestedHumanReadableName'].split('_')[0]
+                  os.rename(f"{d}/{a['exportedFileName']}", f"{d}/{n}{os.path.splitext(a['exportedFileName'])[1]}")
+          PY
+          for f in cikti/ekranlar/[0-9]*.png; do
+            sips -s format jpeg -s formatOptions 45 -Z 620 "$f" --out /tmp/k.jpg >/dev/null
+            echo "EKRAN $(basename "$f" .png) $(base64 -i /tmp/k.jpg | tr -d '\n')"
+          done
           exit $STATUS
 
       - uses: actions/upload-artifact@v4

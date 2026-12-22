@@ -55,8 +55,11 @@ final class Hafta07UITests: XCTestCase {
         app.buttons["Ödülü kullan"].firstMatch.tap()
         waitFor(app.staticTexts["Ödül kullanılsın mı?"])
         shot("08-odul-onayi")
-        let confirm = app.buttons.matching(identifier: "Ödülü kullan")
-        confirm.element(boundBy: confirm.count - 1).tap()
+        // Aynı adlı iki düğme var; yalnızca onay penceresindeki tıklanabilir.
+        let confirm = app.buttons.matching(identifier: "Ödülü kullan").allElementsBoundByIndex
+            .first { $0.isHittable }
+        XCTAssertNotNil(confirm)
+        confirm?.tap()
         waitFor(app.staticTexts["0/10"].firstMatch)
         shot("09-odul-kullanildi")
 
