@@ -37,7 +37,7 @@ struct CustomerCardDetailView: View {
                     Button("QR'ı büyüt", systemImage: "arrow.up.left.and.arrow.down.right") {
                         showFullScreenQR = true
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedProminent)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)

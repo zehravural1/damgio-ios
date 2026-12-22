@@ -39,6 +39,17 @@ class DamgioUITestCase: XCTestCase {
         tapText(role)
     }
 
+    /// Kasiyer panelinden kart bulma ekranını açar; kaçan dokunuşta tekrar dener.
+    func openFindCard() {
+        let link = app.staticTexts["QR / NFC ile Kart Bul"].firstMatch
+        waitFor(link)
+        for _ in 0..<3 {
+            link.tap()
+            if app.textFields.firstMatch.waitForExistence(timeout: 8) { return }
+        }
+        XCTFail("Kart bulma ekranı açılmadı")
+    }
+
     func find(code: String) {
         let field = app.textFields.firstMatch
         focus(field)

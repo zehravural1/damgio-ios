@@ -27,6 +27,10 @@ Xcode'da `Damgio.xcodeproj` → Product → Test (⌘U). Her push'ta GitHub Acti
 
 Tarayıcı prototipi: `Preview/dashboard_week8.html`
 
+## Erişilebilirlik denetimi sonucu
+
+Etiketsiz öğe kalmadı. Denetimin iyileştirme önerileri (9. hafta): çok büyük yazı boyutunda bazı metinler kesilebilir, bölüm başlıkları ve ikincil gri yazılarda kontrast sınırda.
+
 ## Sınırlar
 
 - NFC, kamera ve VoiceOver gerçek iPhone'da henüz denenmedi.
