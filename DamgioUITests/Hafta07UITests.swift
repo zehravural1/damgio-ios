@@ -80,12 +80,11 @@ final class Hafta07UITests: XCTestCase {
         app.buttons["Devam et"].tap()
 
         let emailField = app.textFields["E-posta adresi"]
-        waitFor(emailField)
-        emailField.tap()
+        focus(emailField)
         emailField.typeText(email)
 
         let passwordField = app.secureTextFields["Şifre"]
-        passwordField.tap()
+        focus(passwordField)
         passwordField.typeText("1234\n")
 
         app.buttons["Devam et"].firstMatch.tap()
@@ -94,12 +93,23 @@ final class Hafta07UITests: XCTestCase {
 
     private func find(code: String) {
         let field = app.textFields.firstMatch
-        waitFor(field)
-        field.tap()
+        focus(field)
         if let old = field.value as? String, old.hasPrefix("DMG-") {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
         field.typeText(code + "\n")
+    }
+
+    /// Yavaş makinede ilk dokunuş klavyeyi açmayabilir; odak gelene kadar tekrar dener.
+    private func focus(_ field: XCUIElement) {
+        waitFor(field)
+        let hasFocus = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<4 {
+            field.tap()
+            let focused = XCTNSPredicateExpectation(predicate: hasFocus, object: field)
+            if XCTWaiter().wait(for: [focused], timeout: 5) == .completed { return }
+        }
+        XCTFail("Alan odaklanamadı: \(field)")
     }
 
     private func tapText(_ text: String) {
