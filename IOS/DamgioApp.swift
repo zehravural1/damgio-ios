@@ -31,6 +31,7 @@ struct WelcomeView: View {
             Text("damgio.")
                 .font(.largeTitle)
                 .fontWeight(.bold)
+                .accessibilityLabel("Damgio")
 
             Text("Dijital sadakat kartın")
                 .font(.headline)

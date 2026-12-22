@@ -15,6 +15,7 @@ struct LoginView: View {
             Text("damgio.")
                 .font(.largeTitle)
                 .fontWeight(.bold)
+                .accessibilityLabel("Damgio")
 
             Text("Hesabına giriş yap")
                 .font(.title2)

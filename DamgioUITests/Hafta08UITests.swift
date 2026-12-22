@@ -5,7 +5,7 @@ final class Hafta08UITests: DamgioUITestCase {
     /// Kasiyerin eklediği damga müşteride ve işletme sahibinin geçmişinde görünmeli.
     func testUctanUcaUcRol() {
         login(email: "kasa@damgio.app", role: "Kasiyer", reset: true)
-        tapText("QR / NFC ile Kart Bul")
+        openFindCard()
         find(code: "DMG-1001")
         waitFor(app.buttons["Damga ekle"])
         app.buttons["Damga ekle"].tap()
@@ -46,7 +46,7 @@ final class Hafta08UITests: DamgioUITestCase {
     func testYetkiSinirlari() {
         login(email: "stajyer@damgio.app", role: "Kasiyer", reset: true)
         waitFor(app.staticTexts["İşlem Geçmişi (yetkin yok)"])
-        tapText("QR / NFC ile Kart Bul")
+        openFindCard()
         find(code: "DMG-1002")
         waitFor(app.buttons["Damga ekle"])
         app.buttons["Damga ekle"].tap()
@@ -65,6 +65,8 @@ final class Hafta08UITests: DamgioUITestCase {
 
         app.launchArguments = ["-AppleLanguages", "(tr)"]
         app.launch()
+        waitFor(app.buttons["Devam et"])
+        _ = app.wait(for: .runningForeground, timeout: 15)
         try audit("Karşılama")
 
         login(email: "demo@damgio.app", role: "Müşteri", reset: true)
@@ -75,7 +77,7 @@ final class Hafta08UITests: DamgioUITestCase {
         login(email: "kasa@damgio.app", role: "Kasiyer")
         waitFor(app.staticTexts["Ayşe (Kasa)"])
         try audit("Kasiyer paneli")
-        tapText("QR / NFC ile Kart Bul")
+        openFindCard()
         find(code: "DMG-1002")
         waitFor(app.buttons["Damga ekle"])
         try audit("Kasiyer kart detayı")

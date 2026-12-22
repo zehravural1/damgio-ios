@@ -19,13 +19,14 @@ final class Hafta07UITests: DamgioUITestCase {
         waitFor(toggle)
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         allowNotifications()
-        XCTAssertEqual(toggle.value as? String, "1")
+        let isOn = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: toggle)
+        XCTAssertEqual(XCTWaiter().wait(for: [isOn], timeout: 10), .completed)
         shot("03-bildirim-acik")
 
         // 2) Kasiyer yanlış kodda hata görür, doğru kodla kartı bulup damga ekler.
         login(email: "kasa@damgio.app", role: "Kasiyer")
         shot("04-kasiyer-paneli")
-        tapText("QR / NFC ile Kart Bul")
+        openFindCard()
         find(code: "DMG-9999")
         waitFor(app.staticTexts["Bu koda ait bir sadakat kartı bulunamadı."])
         shot("05-hatali-kod")
@@ -38,7 +39,10 @@ final class Hafta07UITests: DamgioUITestCase {
         shot("06-damga-eklendi")
 
         // 3) Mert 9/10: ödül kazanır, onaydan sonra kart sıfırlanır.
-        app.navigationBars.buttons.firstMatch.tap()
+        for _ in 0..<3 where !app.textFields.firstMatch.exists {
+            goBack()
+            _ = app.textFields.firstMatch.waitForExistence(timeout: 8)
+        }
         find(code: "DMG-1002")
         waitForStamps("9/10")
         app.buttons["Damga ekle"].tap()

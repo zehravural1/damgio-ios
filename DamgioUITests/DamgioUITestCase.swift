@@ -16,9 +16,13 @@ class DamgioUITestCase: XCTestCase {
             "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-bannerSeconds", "20"
         ] + (reset ? ["-resetData", "YES"] : [])
         app.launch()
-        app.buttons["Devam et"].tap()
-
+        // Uygulama yeni açılırken ilk dokunuş boşa gidebilir; giriş ekranı gelene kadar dene.
         let emailField = app.textFields["E-posta adresi"]
+        waitFor(app.buttons["Devam et"])
+        for _ in 0..<4 {
+            app.buttons["Devam et"].firstMatch.tap()
+            if emailField.waitForExistence(timeout: 8) { break }
+        }
         focus(emailField)
         emailField.typeText(email)
 
@@ -26,8 +30,24 @@ class DamgioUITestCase: XCTestCase {
         focus(passwordField)
         passwordField.typeText("1234\n")
 
-        app.buttons["Devam et"].firstMatch.tap()
+        // Klavye kapanırken ilk dokunuş boşa gidebilir; rol listesi gelmezse tekrar dene.
+        let roleText = app.staticTexts[role].firstMatch
+        for _ in 0..<3 {
+            app.buttons["Devam et"].firstMatch.tap()
+            if roleText.waitForExistence(timeout: 6) { break }
+        }
         tapText(role)
+    }
+
+    /// Kasiyer panelinden kart bulma ekranını açar; kaçan dokunuşta tekrar dener.
+    func openFindCard() {
+        let link = app.staticTexts["QR / NFC ile Kart Bul"].firstMatch
+        waitFor(link)
+        for _ in 0..<3 {
+            link.tap()
+            if app.textFields.firstMatch.waitForExistence(timeout: 8) { return }
+        }
+        XCTFail("Kart bulma ekranı açılmadı")
     }
 
     func find(code: String) {

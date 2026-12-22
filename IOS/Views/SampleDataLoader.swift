@@ -31,6 +31,7 @@ struct SampleDataLoader: ViewModifier {
 
     #if DEBUG
     private func resetAllData() throws {
+        UserDefaults.standard.removeObject(forKey: NotificationService.enabledKey)
         for event in try context.fetch(FetchDescriptor<StampEvent>()) { context.delete(event) }
         for card in try context.fetch(FetchDescriptor<StampCard>()) { context.delete(card) }
         for member in try context.fetch(FetchDescriptor<ShopMember>()) { context.delete(member) }
