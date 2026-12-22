@@ -65,6 +65,8 @@ final class Hafta08UITests: DamgioUITestCase {
 
         app.launchArguments = ["-AppleLanguages", "(tr)"]
         app.launch()
+        waitFor(app.buttons["Devam et"])
+        _ = app.wait(for: .runningForeground, timeout: 15)
         try audit("Karşılama")
 
         login(email: "demo@damgio.app", role: "Müşteri", reset: true)

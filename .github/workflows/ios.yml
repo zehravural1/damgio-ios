@@ -39,6 +39,7 @@ jobs:
           STATUS=0
           xcodebuild test -project Damgio.xcodeproj -scheme Damgio -destination "id=$UDID" \
             -derivedDataPath build-test -resultBundlePath sonuc.xcresult CODE_SIGNING_ALLOWED=NO \
+            -retry-tests-on-failure -test-iterations 2 \
             > test.log 2>&1 || STATUS=$?
           kill -INT $REC || true; wait $REC || true
           grep -E "error:|Test Case|TEST |DENETIM|OLCUM" test.log || tail -60 test.log

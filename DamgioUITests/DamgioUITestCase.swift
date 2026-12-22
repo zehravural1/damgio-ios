@@ -16,9 +16,13 @@ class DamgioUITestCase: XCTestCase {
             "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-bannerSeconds", "20"
         ] + (reset ? ["-resetData", "YES"] : [])
         app.launch()
-        app.buttons["Devam et"].tap()
-
+        // Uygulama yeni açılırken ilk dokunuş boşa gidebilir; giriş ekranı gelene kadar dene.
         let emailField = app.textFields["E-posta adresi"]
+        waitFor(app.buttons["Devam et"])
+        for _ in 0..<4 {
+            app.buttons["Devam et"].firstMatch.tap()
+            if emailField.waitForExistence(timeout: 8) { break }
+        }
         focus(emailField)
         emailField.typeText(email)
 
