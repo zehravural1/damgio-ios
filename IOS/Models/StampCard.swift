@@ -56,4 +56,17 @@ final class StampCard {
         let lastPart = trimmed.split(separator: "/").last.map(String.init) ?? trimmed
         return lastPart.uppercased()
     }
+
+    /// QR veya NFC içeriği bir Damgio kartıysa kodunu, değilse nil döndürür.
+    /// Web adresi gibi yabancı içerikler böylece kart aramasına hiç gitmez.
+    static func scannedCode(from raw: String) -> String? {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if text.contains("://"), !text.lowercased().hasPrefix("damgio://card/") {
+            return nil
+        }
+
+        let code = normalizeCode(text)
+        return code.hasPrefix("DMG-") && code.count > 4 ? code : nil
+    }
 }

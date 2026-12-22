@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Kasiyer müşterinin QR kodunu okutur (veya kodu elle girer) ve kartı açar.
+/// Kasiyer müşterinin kartını QR, NFC veya elle girilen kodla bulur ve açar.
 struct CashierFindCardView: View {
     let member: ShopMember?
 
@@ -9,10 +9,10 @@ struct CashierFindCardView: View {
 
     @State private var code = ""
     @State private var showScanner = false
-    @State private var scannerError: String?
     @State private var pendingCode: String?
     @State private var foundCard: StampCard?
     @State private var errorMessage: String?
+    @State private var nfcReader = NFCCardReader()
 
     init(member: ShopMember?) {
         self.member = member
@@ -22,14 +22,25 @@ struct CashierFindCardView: View {
         List {
             Section {
                 Button {
-                    scannerError = nil
                     showScanner = true
                 } label: {
                     Label("Kamerayla QR okut", systemImage: "qrcode.viewfinder")
                         .font(.headline)
                 }
+
+                if NFCCardReader.isAvailable {
+                    Button {
+                        readNFC()
+                    } label: {
+                        Label("NFC kart okut", systemImage: "wave.3.right.circle")
+                            .font(.headline)
+                    }
+                } else {
+                    Label("NFC bu cihazda kullanılamıyor", systemImage: "wave.3.right.circle")
+                        .foregroundStyle(.secondary)
+                }
             } footer: {
-                Text("Müşteri, \"Sadakat Kartlarım\" ekranındaki QR kodu gösterir.")
+                Text("Müşteri, \"Sadakat Kartlarım\" ekranındaki QR kodu gösterir veya NFC kartını yaklaştırır.")
             }
 
             Section("veya kart kodunu gir") {
@@ -52,7 +63,10 @@ struct CashierFindCardView: View {
                 }
             }
         }
-        .navigationTitle("QR ile Kart Bul")
+        .navigationTitle("Kart Bul")
+        .sensoryFeedback(trigger: errorMessage) { _, new in
+            new == nil ? nil : .error
+        }
         .sheet(isPresented: $showScanner, onDismiss: {
             // Kartı, tarama ekranı tamamen kapandıktan sonra aç.
             if let pendingCode {
@@ -60,41 +74,27 @@ struct CashierFindCardView: View {
                 self.pendingCode = nil
             }
         }) {
-            NavigationStack {
-                ZStack(alignment: .bottom) {
-                    QRScannerView(
-                        onCode: { value in
-                            code = StampCard.normalizeCode(value)
-                            pendingCode = value
-                            showScanner = false
-                        },
-                        onError: { message in
-                            scannerError = message
-                        }
-                    )
-                    .ignoresSafeArea()
-
-                    if let scannerError {
-                        Text(scannerError)
-                            .font(.callout)
-                            .padding()
-                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                            .padding()
-                    }
-                }
-                .navigationTitle("QR Okut")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Kapat") {
-                            showScanner = false
-                        }
-                    }
-                }
+            QRScannerSheet { value in
+                code = value
+                pendingCode = value
             }
         }
         .navigationDestination(item: $foundCard) { card in
             CashierCardDetailView(card: card, member: member)
+        }
+    }
+
+    private func readNFC() {
+        errorMessage = nil
+
+        nfcReader.begin { result in
+            switch result {
+            case .success(let value):
+                code = value
+                lookup(value)
+            case .failure(let error):
+                errorMessage = error.localizedDescription
+            }
         }
     }
 

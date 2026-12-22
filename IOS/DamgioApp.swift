@@ -1,8 +1,13 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 @main
 struct DamgioApp: App {
+    init() {
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+    }
+
     var body: some Scene {
         WindowGroup {
             NavigationStack {

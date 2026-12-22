@@ -7,7 +7,9 @@ import AVFoundation
 /// Gerekli ayar: Target → Info → "Privacy - Camera Usage Description"
 /// (NSCameraUsageDescription) = "Müşteri kartındaki QR kodu okumak için kamera kullanılır."
 struct QRScannerView: UIViewControllerRepresentable {
-    var onCode: (String) -> Void
+    var isTorchOn = false
+    /// Kod kabul edildiyse true döner; false dönerse tarama devam eder.
+    var onCode: (String) -> Bool
     var onError: (String) -> Void
 
     func makeUIViewController(context: Context) -> QRScannerViewController {
@@ -17,16 +19,19 @@ struct QRScannerView: UIViewControllerRepresentable {
         return controller
     }
 
-    func updateUIViewController(_ uiViewController: QRScannerViewController, context: Context) { }
+    func updateUIViewController(_ uiViewController: QRScannerViewController, context: Context) {
+        uiViewController.setTorch(isTorchOn)
+    }
 }
 
 final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
-    var onCode: ((String) -> Void)?
+    var onCode: ((String) -> Bool)?
     var onError: ((String) -> Void)?
 
     private let session = AVCaptureSession()
     private var previewLayer: AVCaptureVideoPreviewLayer?
     private var didReportCode = false
+    private var lastRejected: (value: String, date: Date)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -48,7 +53,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
             }
 
         default:
-            onError?("Kamera izni kapalı. Ayarlar'dan izin ver veya kart kodunu elle gir.")
+            report("Kamera izni kapalı. Ayarlar'dan izin ver veya kart kodunu elle gir.")
         }
     }
 
@@ -64,12 +69,33 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         }
     }
 
+    /// Hata, SwiftUI ekranı çizerken state değiştirmemek için bir sonraki turda bildirilir.
+    private func report(_ message: String) {
+        DispatchQueue.main.async {
+            self.onError?(message)
+        }
+    }
+
+    func setTorch(_ isOn: Bool) {
+        guard let device = AVCaptureDevice.default(for: .video),
+              device.hasTorch,
+              session.isRunning,
+              (device.torchMode == .on) != isOn,
+              (try? device.lockForConfiguration()) != nil
+        else {
+            return
+        }
+
+        device.torchMode = isOn ? .on : .off
+        device.unlockForConfiguration()
+    }
+
     private func configureSession() {
         guard let device = AVCaptureDevice.default(for: .video),
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input)
         else {
-            onError?("Bu cihazda kamera kullanılamıyor (ör. Simülatör). Kart kodunu elle gir.")
+            report("Bu cihazda kamera kullanılamıyor (ör. Simülatör). Kart kodunu elle gir.")
             return
         }
 
@@ -77,7 +103,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
 
         let output = AVCaptureMetadataOutput()
         guard session.canAddOutput(output) else {
-            onError?("QR okuyucu başlatılamadı.")
+            report("QR okuyucu başlatılamadı.")
             return
         }
 
@@ -109,9 +135,22 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
             return
         }
 
-        didReportCode = true
-        session.stopRunning()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        onCode?(value)
+        // Reddedilen kod kameranın önünde kaldıkça aynı uyarıyı sürekli tekrarlama.
+        if let lastRejected,
+           lastRejected.value == value,
+           Date.now.timeIntervalSince(lastRejected.date) < 3 {
+            return
+        }
+
+        let feedback = UINotificationFeedbackGenerator()
+
+        if onCode?(value) == true {
+            didReportCode = true
+            session.stopRunning()
+            feedback.notificationOccurred(.success)
+        } else {
+            lastRejected = (value, .now)
+            feedback.notificationOccurred(.error)
+        }
     }
 }

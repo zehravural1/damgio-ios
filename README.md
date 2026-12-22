@@ -29,6 +29,7 @@ Kâğıt damga kartlarını dijital ortama taşıyarak müşterilerin damgaları
 | 3 | Giriş ekranı, Admin paneli, Shop/Program ekleme-düzenleme ✅ |
 | 4 | Müşteri kart cüzdanı, damga ekleme, ödül döngüsü ✅ |
 | 6 | StampEvent geçmişi, kasiyer yetki ekranları, QR ile kart bulma ✅ — ayrıntılar: [Hafta06-Notlar.md](Hafta06-Notlar.md) |
+| 7 | NFC okuma, QR akışının cilası, bildirim ve geri bildirim (kod tamam, cihaz testi 8. haftada) — ayrıntılar: [Hafta07-Notlar.md](Hafta07-Notlar.md) |
 
 ### Demo hesapları
 

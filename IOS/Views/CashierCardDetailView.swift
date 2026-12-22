@@ -9,9 +9,8 @@ struct CashierCardDetailView: View {
 
     @Environment(\.modelContext) private var context
 
-    @State private var alertTitle = ""
-    @State private var alertMessage = ""
-    @State private var showAlert = false
+    @State private var feedback: FeedbackMessage?
+    @State private var showRedeemConfirmation = false
 
     init(card: StampCard, member: ShopMember?) {
         self.card = card
@@ -69,9 +68,8 @@ struct CashierCardDetailView: View {
                 ) {
                     try StampCardService.addStamp(to: card, by: member, context: context)
 
-                    if let program = card.program, card.stampCount == program.requiredStamps {
-                        show("Ödül kazanıldı 🎉", "\(card.customerName) artık \"\(program.reward)\" kullanabilir.")
-                    }
+                    NotificationService.notifyStampAdded(to: card)
+                    showStampFeedback()
                 }
 
                 actionButton(
@@ -80,8 +78,7 @@ struct CashierCardDetailView: View {
                     permission: .redeemReward,
                     isPossible: card.availableRewards > 0
                 ) {
-                    try StampCardService.redeemReward(for: card, by: member, context: context)
-                    show("Ödül kullanıldı", "Kart sıfırlandı. Yeni damga eklenebilir.")
+                    showRedeemConfirmation = true
                 }
             }
 
@@ -103,11 +100,19 @@ struct CashierCardDetailView: View {
             }
         }
         .navigationTitle("Müşteri Kartı")
-        .sensoryFeedback(.success, trigger: card.lifetimeStamps)
-        .alert(alertTitle, isPresented: $showAlert) {
-            Button("Tamam", role: .cancel) { }
+        .animation(.default, value: card.stampCount)
+        .feedbackBanner($feedback)
+        .confirmationDialog(
+            "Ödül kullanılsın mı?",
+            isPresented: $showRedeemConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Ödülü kullan") {
+                redeem()
+            }
+            Button("Vazgeç", role: .cancel) { }
         } message: {
-            Text(alertMessage)
+            Text("\(card.program?.reward ?? "Ödül") verilecek ve kart sıfırlanacak. Bu işlem geri alınamaz.")
         }
     }
 
@@ -129,7 +134,7 @@ struct CashierCardDetailView: View {
                 do {
                     try action()
                 } catch {
-                    show("İşlem yapılamadı", error.localizedDescription)
+                    show(.error, "İşlem yapılamadı", error.localizedDescription)
                 }
             } label: {
                 Label(title, systemImage: systemImage)
@@ -147,9 +152,32 @@ struct CashierCardDetailView: View {
         }
     }
 
-    private func show(_ title: String, _ message: String) {
-        alertTitle = title
-        alertMessage = message
-        showAlert = true
+    private func redeem() {
+        do {
+            try StampCardService.redeemReward(for: card, by: member, context: context)
+            NotificationService.notifyRewardRedeemed(for: card)
+            show(.success, "Ödül kullanıldı", "Kart sıfırlandı. Yeni damga eklenebilir.")
+        } catch {
+            show(.error, "İşlem yapılamadı", error.localizedDescription)
+        }
+    }
+
+    private func showStampFeedback() {
+        guard let program = card.program else { return }
+        let remaining = program.requiredStamps - card.stampCount
+
+        if remaining == 0 {
+            show(.reward, "Ödül kazanıldı 🎉", "\(card.customerName): \(program.reward)")
+        } else {
+            show(
+                .success,
+                "Damga eklendi · \(card.stampCount)/\(program.requiredStamps)",
+                "Ödüle \(remaining) damga kaldı."
+            )
+        }
+    }
+
+    private func show(_ style: FeedbackMessage.Style, _ title: String, _ detail: String) {
+        feedback = FeedbackMessage(style: style, title: title, detail: detail)
     }
 }
