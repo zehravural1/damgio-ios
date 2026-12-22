@@ -26,7 +26,12 @@ class DamgioUITestCase: XCTestCase {
         focus(passwordField)
         passwordField.typeText("1234\n")
 
-        app.buttons["Devam et"].firstMatch.tap()
+        // Klavye kapanırken ilk dokunuş boşa gidebilir; rol listesi gelmezse tekrar dene.
+        let roleText = app.staticTexts[role].firstMatch
+        for _ in 0..<3 {
+            app.buttons["Devam et"].firstMatch.tap()
+            if roleText.waitForExistence(timeout: 6) { break }
+        }
         tapText(role)
     }
 
