@@ -36,24 +36,18 @@ struct CashierCardDetailView: View {
                         .foregroundStyle(.secondary)
 
                     if let program = card.program {
-                        HStack {
-                            Text("Damga")
-                            Spacer()
-                            Text("\(card.stampCount)/\(program.requiredStamps)")
-                                .fontWeight(.semibold)
-                        }
-                        .padding(.top, 6)
-
-                        ProgressView(
-                            value: Double(min(card.stampCount, program.requiredStamps)),
-                            total: Double(max(program.requiredStamps, 1))
+                        StampProgressView(
+                            title: "Damga",
+                            stampCount: card.stampCount,
+                            requiredStamps: program.requiredStamps
                         )
+                        .padding(.top, 6)
 
                         Label(
                             "Kullanılabilir ödül: \(card.availableRewards)",
                             systemImage: "gift"
                         )
-                        .foregroundStyle(card.availableRewards > 0 ? Color.green : Color.secondary)
+                        .foregroundStyle(card.availableRewards > 0 ? Color.damgioGreen : Color.secondary)
                     }
                 }
                 .padding(.vertical, 4)

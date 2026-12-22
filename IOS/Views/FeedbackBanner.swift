@@ -21,7 +21,7 @@ struct FeedbackMessage: Identifiable, Equatable {
         var color: Color {
             switch self {
             case .success:
-                return .green
+                return .damgioGreen
             case .reward:
                 return .orange
             case .error:
@@ -43,12 +43,27 @@ struct FeedbackMessage: Identifiable, Equatable {
 private struct FeedbackBannerModifier: ViewModifier {
     @Binding var message: FeedbackMessage?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
+
+    /// VoiceOver açıkken okumaya zaman kalması için bant daha uzun durur.
+    /// Arayüz testleri süreyi "-bannerSeconds" ile uzatır.
+    private var duration: Double {
+        let override = UserDefaults.standard.double(forKey: "bannerSeconds")
+        if override > 0 { return override }
+        return isVoiceOverOn ? 8 : 3.5
+    }
+
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .bottom) {
                 if let message {
                     banner(message)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .transition(
+                            reduceMotion
+                                ? .opacity
+                                : .move(edge: .bottom).combined(with: .opacity)
+                        )
                 }
             }
             .animation(.spring(duration: 0.35), value: message)
@@ -56,8 +71,9 @@ private struct FeedbackBannerModifier: ViewModifier {
                 new?.style.haptic
             }
             .task(id: message?.id) {
-                guard message != nil else { return }
-                try? await Task.sleep(for: .seconds(3.5))
+                guard let current = message else { return }
+                AccessibilityNotification.Announcement("\(current.title). \(current.detail)").post()
+                try? await Task.sleep(for: .seconds(duration))
                 // Bu sırada yeni mesaj geldiyse görev iptal edilir, yeni mesaj silinmez.
                 guard !Task.isCancelled else { return }
                 message = nil

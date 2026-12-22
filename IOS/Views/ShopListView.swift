@@ -39,6 +39,7 @@ struct ShopListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("İşletme ekle")
             }
         }
     }

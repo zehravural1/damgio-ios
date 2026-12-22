@@ -45,16 +45,10 @@ struct CustomerCardDetailView: View {
 
             if let program = card.program {
                 Section("Damga durumu") {
-                    HStack {
-                        Text(program.name)
-                        Spacer()
-                        Text("\(card.stampCount)/\(program.requiredStamps)")
-                            .fontWeight(.semibold)
-                    }
-
-                    ProgressView(
-                        value: Double(min(card.stampCount, program.requiredStamps)),
-                        total: Double(max(program.requiredStamps, 1))
+                    StampProgressView(
+                        title: program.name,
+                        stampCount: card.stampCount,
+                        requiredStamps: program.requiredStamps
                     )
 
                     Label(
@@ -63,7 +57,7 @@ struct CustomerCardDetailView: View {
                             : "Ödül: \(program.reward)",
                         systemImage: "gift"
                     )
-                    .foregroundStyle(card.availableRewards > 0 ? Color.green : Color.primary)
+                    .foregroundStyle(card.availableRewards > 0 ? Color.damgioGreen : Color.primary)
                 }
             }
 

@@ -33,6 +33,7 @@ struct ShopFormView: View {
                     )
                 }
 
+                try? context.save()
                 dismiss()
             }
             .disabled(

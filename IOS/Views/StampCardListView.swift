@@ -53,16 +53,10 @@ struct StampCardListView: View {
                             .foregroundStyle(.secondary)
 
                         if let program = card.program {
-                            HStack {
-                                Text("Damgaların")
-                                Spacer()
-                                Text("\(card.stampCount)/\(program.requiredStamps)")
-                                    .fontWeight(.semibold)
-                            }
-
-                            ProgressView(
-                                value: Double(min(card.stampCount, program.requiredStamps)),
-                                total: Double(max(program.requiredStamps, 1))
+                            StampProgressView(
+                                title: "Damgaların",
+                                stampCount: card.stampCount,
+                                requiredStamps: program.requiredStamps
                             )
 
                             if card.availableRewards > 0 {
@@ -70,7 +64,7 @@ struct StampCardListView: View {
                                     "\(card.availableRewards) kazanılmış ödül",
                                     systemImage: "gift.fill"
                                 )
-                                .foregroundStyle(.green)
+                                .foregroundStyle(Color.damgioGreen)
 
                                 Text(program.reward)
                                     .font(.subheadline)

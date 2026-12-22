@@ -44,6 +44,7 @@ struct ProgramListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("Program ekle")
             }
         }
     }
