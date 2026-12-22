@@ -41,6 +41,9 @@ final class Hafta07UITests: XCTestCase {
         find(code: "DMG-1001")
         waitFor(app.buttons["Damga ekle"])
         app.buttons["Damga ekle"].tap()
+        let banner = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Damga eklendi · 4/10")).firstMatch
+        print("BANT gorundu: \(banner.waitForExistence(timeout: 5))")
         waitFor(app.staticTexts["4/10"].firstMatch)
         shot("06-damga-eklendi")
 

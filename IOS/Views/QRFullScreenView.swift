@@ -29,6 +29,7 @@ struct QRFullScreenView: View {
                 dismiss()
             }
             .buttonStyle(.borderedProminent)
+            .foregroundStyle(.white)
         }
         .foregroundStyle(.black)
         .padding()
