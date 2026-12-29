@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 
 struct ProgramListView: View {
@@ -20,11 +20,11 @@ struct ProgramListView: View {
                         Text("Damga: \(program.requiredStamps)")
 
                         Text("Ödül: \(program.reward)")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.damgioSecondary)
 
                         Text("İşletme: \(program.shop?.name ?? "Belirtilmedi")")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.damgioSecondary)
                     }
                 }
                 .swipeActions {

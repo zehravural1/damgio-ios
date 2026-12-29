@@ -11,16 +11,16 @@ class DamgioUITestCase: XCTestCase {
 
     // MARK: - Yardımcılar
 
-    func login(email: String, role: String, reset: Bool = false) {
+    func login(email: String, role: String, reset: Bool = false, extraArguments: [String] = []) {
         app.launchArguments = [
             "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-bannerSeconds", "20"
-        ] + (reset ? ["-resetData", "YES"] : [])
+        ] + (reset ? ["-resetData", "YES"] : []) + extraArguments
         app.launch()
         // Uygulama yeni açılırken ilk dokunuş boşa gidebilir; giriş ekranı gelene kadar dene.
         let emailField = app.textFields["E-posta adresi"]
-        waitFor(app.buttons["Devam et"])
+        waitFor(app.buttons["Çevrimdışı demo"])
         for _ in 0..<4 {
-            app.buttons["Devam et"].firstMatch.tap()
+            app.buttons["Çevrimdışı demo"].firstMatch.tap()
             if emailField.waitForExistence(timeout: 8) { break }
         }
         focus(emailField)

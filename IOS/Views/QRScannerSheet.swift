@@ -94,7 +94,7 @@ struct QRScannerSheet: View {
                 Button("Ayarları Aç") {
                     openURL(url)
                 }
-                .buttonStyle(.borderedProminent)
+                .damgioProminent()
             }
 
             Button("Kodu elle gir") {

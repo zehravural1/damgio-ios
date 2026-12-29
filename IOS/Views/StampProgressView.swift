@@ -1,14 +1,4 @@
 import SwiftUI
-import UIKit
-
-extension Color {
-    /// Sistem yeşili beyaz üstünde düşük kontrastlı; açık modda daha koyu ton kullanılır.
-    static let damgioGreen = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? .systemGreen
-            : UIColor(red: 0.08, green: 0.45, blue: 0.20, alpha: 1)
-    })
-}
 
 /// Damga sayısı ve ilerleme çubuğu. VoiceOver ikisini tek cümle olarak okur.
 struct StampProgressView: View {
@@ -18,11 +8,20 @@ struct StampProgressView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack {
-                Text(title)
-                Spacer()
-                Text("\(stampCount)/\(requiredStamps)")
-                    .fontWeight(.semibold)
+            // Yan yana sığmazsa (büyük yazı) alt alta geçer, metin kesilmez.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Text(title)
+                    Spacer()
+                    count
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .fixedSize(horizontal: false, vertical: true)
+                    count
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             ProgressView(
@@ -33,5 +32,10 @@ struct StampProgressView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityValue("\(stampCount)/\(requiredStamps) damga")
+    }
+
+    private var count: some View {
+        Text("\(stampCount)/\(requiredStamps)")
+            .fontWeight(.semibold)
     }
 }

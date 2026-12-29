@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 
 /// Kasiyerin erişebildiği müşteri kartları (yalnızca kendi şubesi).
@@ -36,7 +36,7 @@ struct CashierStampView: View {
 
                         Text(card.program?.name ?? "Program belirtilmemiş")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.damgioSecondary)
 
                         if let program = card.program {
                             Text("Damga \(card.stampCount)/\(program.requiredStamps) · Ödül \(card.availableRewards)")

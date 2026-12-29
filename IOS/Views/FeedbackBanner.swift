@@ -23,9 +23,9 @@ struct FeedbackMessage: Identifiable, Equatable {
             case .success:
                 return .damgioGreen
             case .reward:
-                return .orange
+                return .damgioOrange
             case .error:
-                return .red
+                return .damgioRed
             }
         }
 
@@ -91,7 +91,7 @@ private struct FeedbackBannerModifier: ViewModifier {
                     .font(.subheadline.bold())
                 Text(message.detail)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.damgioSecondary)
             }
 
             Spacer(minLength: 0)

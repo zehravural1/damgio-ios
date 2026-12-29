@@ -11,6 +11,14 @@ struct LoginView: View {
     }
 
     var body: some View {
+        ScrollView {
+            form
+        }
+        .defaultScrollAnchor(.center)
+        .navigationTitle("Giriş")
+    }
+
+    private var form: some View {
         VStack(spacing: 20) {
             Text("damgio.")
                 .font(.largeTitle)
@@ -39,20 +47,19 @@ struct LoginView: View {
                 Text("Devam et")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .damgioProminent()
             .disabled(!canContinue)
 
             Text("Demo hesaplar — Müşteri: demo@damgio.app · Kasiyer: kasa@damgio.app · Kısıtlı kasiyer: stajyer@damgio.app (şifre herhangi)")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.damgioSecondary)
                 .multilineTextAlignment(.center)
 
             Text("Bu sürümde giriş ekranı demo amaçlıdır. Gerçek hesap doğrulaması yapılmaz.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.damgioSecondary)
                 .multilineTextAlignment(.center)
         }
         .padding()
-        .navigationTitle("Giriş")
     }
 }

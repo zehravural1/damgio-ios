@@ -3,3 +3,4 @@ build-test/
 xcuserdata/
 .DS_Store
 *.xcresult
+portal/

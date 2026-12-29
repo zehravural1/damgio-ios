@@ -37,13 +37,13 @@ struct CashierFindCardView: View {
                     }
                 } else {
                     Label("NFC bu cihazda kullanılamıyor", systemImage: "wave.3.right.circle")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
                 }
             } footer: {
                 Text("Müşteri, \"Sadakat Kartlarım\" ekranındaki QR kodu gösterir veya NFC kartını yaklaştırır.")
             }
 
-            Section("veya kart kodunu gir") {
+            Section(title: "veya kart kodunu gir") {
                 TextField("Ör. DMG-1001", text: $code)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
@@ -59,7 +59,7 @@ struct CashierFindCardView: View {
             if let errorMessage {
                 Section {
                     Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Color.damgioRed)
                 }
             }
         }

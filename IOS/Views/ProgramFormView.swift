@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 
 struct ProgramFormView: View {
@@ -25,7 +25,7 @@ struct ProgramFormView: View {
 
     var body: some View {
         Form {
-            Section("Program Bilgileri") {
+            Section(title: "Program Bilgileri") {
                 TextField("Program adı", text: $name)
 
                 Stepper(
@@ -37,7 +37,7 @@ struct ProgramFormView: View {
                 TextField("Ödül", text: $reward)
             }
 
-            Section("İşletme") {
+            Section(title: "İşletme") {
                 Picker("İşletme seç", selection: $selectedShop) {
                     Text("İşletme seçilmedi")
                         .tag(nil as Shop?)

@@ -12,6 +12,7 @@ struct QRFullScreenView: View {
         VStack(spacing: 20) {
             Text(card.program?.shop?.name ?? "İşletme")
                 .font(.title2.bold())
+                .multilineTextAlignment(.center)
 
             if let image = QRCodeGenerator.image(for: "damgio://card/\(card.cardCode)") {
                 Image(uiImage: image)
@@ -24,11 +25,13 @@ struct QRFullScreenView: View {
 
             Text(card.cardCode)
                 .font(.title2.monospaced().bold())
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
 
             Button("Kapat") {
                 dismiss()
             }
-            .buttonStyle(.borderedProminent)
+            .damgioProminent()
             .foregroundStyle(.white)
         }
         .foregroundStyle(.black)

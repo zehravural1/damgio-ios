@@ -56,11 +56,11 @@ private struct CashierPanel: View {
                         .font(.headline)
                     Text(member.shop?.name ?? "Tüm işletmeler")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
                 }
             }
 
-            Section("İşlemler") {
+            Section(title: "İşlemler") {
                 NavigationLink {
                     CashierFindCardView(member: member)
                 } label: {
@@ -81,11 +81,11 @@ private struct CashierPanel: View {
                     }
                 } else {
                     Label("İşlem Geçmişi (yetkin yok)", systemImage: "lock")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
                 }
             }
 
-            Section("Yetkilerin") {
+            Section(title: "Yetkilerin") {
                 ForEach(CashierPermission.allCases) { permission in
                     let allowed = member.can(permission)
 
@@ -93,7 +93,7 @@ private struct CashierPanel: View {
                         Text(permission.title)
                     } icon: {
                         Image(systemName: allowed ? "checkmark.circle.fill" : "xmark.circle")
-                            .foregroundStyle(allowed ? Color.damgioGreen : Color.red)
+                            .foregroundStyle(allowed ? Color.damgioGreen : Color.damgioRed)
                     }
                     .accessibilityLabel("\(permission.title): \(allowed ? "açık" : "kapalı")")
                 }

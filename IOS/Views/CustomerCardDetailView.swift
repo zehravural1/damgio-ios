@@ -32,19 +32,19 @@ struct CustomerCardDetailView: View {
 
                     Text("Kasada bu QR kodu göster.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
 
                     Button("QR'ı büyüt", systemImage: "arrow.up.left.and.arrow.down.right") {
                         showFullScreenQR = true
                     }
-                    .buttonStyle(.borderedProminent)
+                    .damgioProminent()
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
             }
 
             if let program = card.program {
-                Section("Damga durumu") {
+                Section(title: "Damga durumu") {
                     StampProgressView(
                         title: program.name,
                         stampCount: card.stampCount,
@@ -69,10 +69,10 @@ struct CustomerCardDetailView: View {
                 }
             }
 
-            Section("Geçmişim") {
+            Section(title: "Geçmişim") {
                 if card.events.isEmpty {
                     Text("Henüz işlem yok.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
                 } else {
                     ForEach(card.sortedEvents) { event in
                         StampEventRow(event: event, showCustomer: false)

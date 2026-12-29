@@ -38,7 +38,7 @@ struct CashierPermissionsView: View {
 
                         Text(member.email)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.damgioSecondary)
 
                         HStack(spacing: 12) {
                             ForEach(CashierPermission.allCases) { permission in
@@ -131,7 +131,7 @@ struct CashierMemberFormView: View {
 
     var body: some View {
         Form {
-            Section("Kasiyer Bilgileri") {
+            Section(title: "Kasiyer Bilgileri") {
                 TextField("Ad Soyad", text: $name)
 
                 TextField("E-posta", text: $email)
@@ -142,11 +142,11 @@ struct CashierMemberFormView: View {
                 if let emailError {
                     Text(emailError)
                         .font(.caption)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(Color.damgioRed)
                 }
             }
 
-            Section("Şube") {
+            Section(title: "Şube") {
                 Picker("İşletme", selection: $selectedShop) {
                     Text("Tüm işletmeler")
                         .tag(nil as Shop?)
@@ -164,7 +164,7 @@ struct CashierMemberFormView: View {
                 Text("Pasif kasiyer giriş yapsa da hiçbir işlem yapamaz.")
             }
 
-            Section("Yetkiler") {
+            Section(title: "Yetkiler") {
                 Toggle(isOn: $canAddStamp) {
                     Label(CashierPermission.addStamp.title, systemImage: CashierPermission.addStamp.systemImage)
                 }

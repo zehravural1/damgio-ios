@@ -10,7 +10,7 @@ permissions:
 jobs:
   ios:
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -23,6 +23,41 @@ jobs:
             ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E "error:|warning:|BUILD" || { tail -60 build.log; exit 1; }
           mkdir -p cikti
           ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/Damgio.app cikti/Damgio-simulator.zip
+
+      # Sunucu testleri sahte veriyle değil, gerçek Damgio Portal ile çalışır.
+      - uses: actions/checkout@v4
+        with:
+          repository: AslinurDemir1/damgio-portal
+          ref: d18f69b90f4e2d4229bd4ca1ceadd4fbb248d4cd
+          path: portal
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Damgio Portal'ı başlat
+        env:
+          ConnectionStrings__Default: Host=localhost;Port=5432;Database=damgio;Username=damgio;Password=ci-only
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://localhost:5282
+        run: |
+          brew list postgresql@17 >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install postgresql@17
+          PG="$(brew --prefix postgresql@17)/bin"
+          "$PG/initdb" -D "$RUNNER_TEMP/pg" -U postgres -A trust -E UTF8 --locale=C >/dev/null
+          "$PG/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -w start
+          "$PG/psql" -U postgres -h localhost -c "CREATE USER damgio PASSWORD 'ci-only'" -c "CREATE DATABASE damgio OWNER damgio"
+          cd portal
+          dotnet build src/Damgio.Web -c Release
+          dotnet tool install --global dotnet-ef --version '10.0.*'
+          "$HOME/.dotnet/tools/dotnet-ef" database update --project src/Damgio.Infrastructure --startup-project src/Damgio.Web --configuration Release --no-build
+          cd src/Damgio.Web
+          nohup dotnet run -c Release --no-build --no-launch-profile > "$RUNNER_TEMP/portal.log" 2>&1 &
+          for _ in $(seq 60); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5282/api/v1/auth/me)" = 401 ] && exit 0
+            sleep 2
+          done
+          tail -50 "$RUNNER_TEMP/portal.log"
+          exit 1
 
       - name: Simülatörde test et ve kaydet
         run: |
@@ -56,6 +91,7 @@ jobs:
             sips -s format jpeg -s formatOptions 45 -Z 620 "$f" --out /tmp/k.jpg >/dev/null
             echo "EKRAN $(basename "$f" .png) $(base64 -i /tmp/k.jpg | tr -d '\n')"
           done
+          if grep -E "Test Case.*Hafta09.*skipped" test.log; then echo "error: Sunucu testleri atlandı"; exit 1; fi
           exit $STATUS
 
       - uses: actions/upload-artifact@v4
