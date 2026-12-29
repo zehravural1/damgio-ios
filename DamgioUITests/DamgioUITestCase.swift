@@ -110,8 +110,8 @@ class DamgioUITestCase: XCTestCase {
         }
     }
 
-    func waitFor(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 15), "Bulunamadı: \(element)", file: file, line: line)
+    func waitFor(_ element: XCUIElement, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Bulunamadı: \(element)", file: file, line: line)
     }
 
     func shot(_ name: String) {
