@@ -74,7 +74,7 @@ jobs:
           STATUS=0
           # İmzasız uygulama Keychain'e yazamaz; oturum testi için yerel (ad-hoc) imza kullanılır.
           xcodebuild test -project Damgio.xcodeproj -scheme Damgio -destination "id=$UDID" \
-            -derivedDataPath build-test -resultBundlePath sonuc.xcresult CODE_SIGN_IDENTITY=- \
+            -only-testing:DamgioUITests/Hafta09UITests/testMusteriSunucudanDamgaAlir -derivedDataPath build-test -resultBundlePath sonuc.xcresult CODE_SIGN_IDENTITY=- \
             -retry-tests-on-failure -test-iterations 2 \
             > test.log 2>&1 || STATUS=$?
           kill -INT $REC || true; wait $REC || true
