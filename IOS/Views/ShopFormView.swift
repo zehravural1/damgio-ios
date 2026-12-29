@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 
 struct ShopFormView: View {
@@ -18,7 +18,7 @@ struct ShopFormView: View {
 
     var body: some View {
         Form {
-            Section("İşletme Bilgileri") {
+            Section(title: "İşletme Bilgileri") {
                 TextField("İşletme adı", text: $name)
                 TextField("Adres", text: $address)
             }

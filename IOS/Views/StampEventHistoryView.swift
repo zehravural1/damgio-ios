@@ -75,7 +75,7 @@ struct StampEventHistoryView: View {
                     description: Text("Damga eklendiğinde veya ödül kullanıldığında burada görünür.")
                 )
             } else {
-                Section("\(events.count) işlem") {
+                Section(title: "\(events.count) işlem") {
                     ForEach(events) { event in
                         StampEventRow(event: event, showCustomer: card == nil)
                     }
@@ -91,9 +91,9 @@ struct StampEventRow: View {
     var showCustomer = true
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        AdaptiveRow {
             Image(systemName: event.type.systemImage)
-                .foregroundStyle(event.type == .stampAdded ? Color.damgioGreen : Color.orange)
+                .foregroundStyle(event.type == .stampAdded ? Color.damgioGreen : Color.damgioOrange)
                 .frame(width: 26)
 
             VStack(alignment: .leading, spacing: 3) {
@@ -107,19 +107,19 @@ struct StampEventRow: View {
 
                 Text("İşlemi yapan: \(event.performedByName)")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.damgioSecondary)
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
-            VStack(alignment: .trailing, spacing: 3) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(event.createdAt, format: .dateTime.day().month().hour().minute())
                     .font(.caption)
 
                 if let required = event.card?.program?.requiredStamps {
                     Text("\(event.stampCountAfter)/\(required)")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
                 }
             }
         }

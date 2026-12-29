@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import SwiftData
 
 struct ShopListView: View {
@@ -19,7 +19,7 @@ struct ShopListView: View {
 
                         Text(shop.address)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.damgioSecondary)
                     }
                 }
                 .swipeActions {

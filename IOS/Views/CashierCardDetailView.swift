@@ -29,11 +29,11 @@ struct CashierCardDetailView: View {
                         .font(.title3.bold())
 
                     Text(card.program?.name ?? "Program belirtilmemiş")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
 
                     Text(card.cardCode)
                         .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.damgioSecondary)
 
                     if let program = card.program {
                         StampProgressView(
@@ -47,13 +47,13 @@ struct CashierCardDetailView: View {
                             "Kullanılabilir ödül: \(card.availableRewards)",
                             systemImage: "gift"
                         )
-                        .foregroundStyle(card.availableRewards > 0 ? Color.damgioGreen : Color.secondary)
+                        .foregroundStyle(card.availableRewards > 0 ? Color.damgioGreen : Color.damgioSecondary)
                     }
                 }
                 .padding(.vertical, 4)
             }
 
-            Section("İşlemler") {
+            Section(title: "İşlemler") {
                 actionButton(
                     title: "Damga ekle",
                     systemImage: "plus.circle.fill",
@@ -77,10 +77,10 @@ struct CashierCardDetailView: View {
             }
 
             if allowed(.viewHistory) {
-                Section("Son işlemler") {
+                Section(title: "Son işlemler") {
                     if card.events.isEmpty {
                         Text("Bu kartta henüz işlem yok.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.damgioSecondary)
                     } else {
                         ForEach(card.sortedEvents.prefix(5)) { event in
                             StampEventRow(event: event, showCustomer: false)
@@ -131,16 +131,16 @@ struct CashierCardDetailView: View {
                     show(.error, "İşlem yapılamadı", error.localizedDescription)
                 }
             } label: {
-                Label(title, systemImage: systemImage)
+                ActionLabel(title: title, systemImage: systemImage)
             }
             .disabled(!isPossible)
         } else {
             VStack(alignment: .leading, spacing: 2) {
                 Label(title, systemImage: "lock.fill")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.damgioSecondary)
                 Text("Yetkin yok — işletme sahibi açabilir.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.damgioSecondary)
             }
             .accessibilityElement(children: .combine)
         }

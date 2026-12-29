@@ -5,6 +5,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 objs = []
+resources = []
 def uid(k): return hashlib.md5(k.encode()).hexdigest()[:24].upper()
 def q(s): return '"' + s.replace('"', '\\"') + '"'
 def obj(k, body): objs.append(f"\t\t{uid(k)} = {{{body}}};"); return uid(k)
@@ -14,7 +15,11 @@ def group(path, sources):
     kids = []
     for p in sorted(path.iterdir(), key=lambda p: p.name):
         rel = p.relative_to(root).as_posix()
-        if p.is_dir():
+        if p.suffix == ".xcassets":
+            ref = obj("ref" + rel, f"isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = {q(p.name)}; sourceTree = \"<group>\"; ")
+            resources.append(obj("build" + rel, f"isa = PBXBuildFile; fileRef = {ref}; "))
+            kids.append(ref)
+        elif p.is_dir():
             kids.append(group(p, sources))
         elif p.suffix == ".swift":
             ref = obj("ref" + rel, f"isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {q(p.name)}; sourceTree = \"<group>\"; ")
@@ -36,15 +41,17 @@ p_unit = obj("unit", 'isa = PBXFileReference; explicitFileType = wrapper.cfbundl
 g_prod = obj("products", f'isa = PBXGroup; children = {lst([p_app, p_test, p_unit])}; name = Products; sourceTree = "<group>"; ')
 g_main = obj("main", f'isa = PBXGroup; children = {lst([g_app, g_test, g_unit, g_prod])}; sourceTree = "<group>"; ')
 
-def phases(k, src):
+def phases(k, src, res=()):
     return [obj(k + "S", f"isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = {lst(src)}; runOnlyForDeploymentPostprocessing = 0; "),
             obj(k + "F", "isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; "),
-            obj(k + "R", "isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; ")]
+            obj(k + "R", f"isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = {lst(res)}; runOnlyForDeploymentPostprocessing = 0; ")]
 
 common = {"PRODUCT_NAME": "$(TARGET_NAME)", "SWIFT_VERSION": "5.0", "TARGETED_DEVICE_FAMILY": "1", "CODE_SIGN_STYLE": "Automatic",
-          "GENERATE_INFOPLIST_FILE": "YES", "CURRENT_PROJECT_VERSION": "8", "MARKETING_VERSION": "0.8"}
+          "GENERATE_INFOPLIST_FILE": "YES", "CURRENT_PROJECT_VERSION": "9", "MARKETING_VERSION": "0.9"}
 c_app = configs("capp", {**common, "PRODUCT_BUNDLE_IDENTIFIER": "com.zehravural.damgio",
     "LD_RUNPATH_SEARCH_PATHS": "$(inherited) @executable_path/Frameworks",
+    "INFOPLIST_FILE": "IOS/Info.plist",
+    "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
     "INFOPLIST_KEY_CFBundleDisplayName": "Damgio",
     "INFOPLIST_KEY_NSCameraUsageDescription": "Müşteri kartındaki QR kodu okumak için kamera kullanılır.",
     "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
@@ -59,7 +66,7 @@ c_proj = configs("cproj", {"SDKROOT": "iphoneos", "IPHONEOS_DEPLOYMENT_TARGET": 
     {"ONLY_ACTIVE_ARCH": "YES", "SWIFT_OPTIMIZATION_LEVEL": "-Onone", "SWIFT_ACTIVE_COMPILATION_CONDITIONS": "DEBUG", "ENABLE_TESTABILITY": "YES", "DEBUG_INFORMATION_FORMAT": "dwarf"},
     {"SWIFT_COMPILATION_MODE": "wholemodule", "VALIDATE_PRODUCT": "YES"})
 
-t_app = obj("tapp", f'isa = PBXNativeTarget; buildConfigurationList = {c_app}; buildPhases = {lst(phases("a", app_src))}; buildRules = (); dependencies = (); name = Damgio; productName = Damgio; productReference = {p_app}; productType = "com.apple.product-type.application"; ')
+t_app = obj("tapp", f'isa = PBXNativeTarget; buildConfigurationList = {c_app}; buildPhases = {lst(phases("a", app_src, resources))}; buildRules = (); dependencies = (); name = Damgio; productName = Damgio; productReference = {p_app}; productType = "com.apple.product-type.application"; ')
 proxy = obj("proxy", f'isa = PBXContainerItemProxy; containerPortal = {uid("project")}; proxyType = 1; remoteGlobalIDString = {t_app}; remoteInfo = Damgio; ')
 dep = obj("dep", f"isa = PBXTargetDependency; target = {t_app}; targetProxy = {proxy}; ")
 t_test = obj("ttest", f'isa = PBXNativeTarget; buildConfigurationList = {c_test}; buildPhases = {lst(phases("t", test_src))}; buildRules = (); dependencies = {lst([dep])}; name = DamgioUITests; productName = DamgioUITests; productReference = {p_test}; productType = "com.apple.product-type.bundle.ui-testing"; ')

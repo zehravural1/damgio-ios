@@ -4,6 +4,9 @@ import UserNotifications
 
 @main
 struct DamgioApp: App {
+    /// Sunucu (Damgio Portal API) oturumu.
+    @State private var auth = AuthStore()
+
     init() {
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
     }
@@ -13,6 +16,8 @@ struct DamgioApp: App {
             NavigationStack {
                 WelcomeView()
             }
+            .environment(auth)
+            .tint(.damgioBrand)
             .modifier(SampleDataLoader())
         }
         .modelContainer(for: [
@@ -27,6 +32,14 @@ struct DamgioApp: App {
 
 struct WelcomeView: View {
     var body: some View {
+        ScrollView {
+            content
+        }
+        .defaultScrollAnchor(.center)
+        .navigationTitle("Damgio")
+    }
+
+    private var content: some View {
         VStack(spacing: 20) {
             Text("damgio.")
                 .font(.largeTitle)
@@ -36,13 +49,28 @@ struct WelcomeView: View {
             Text("Dijital sadakat kartın")
                 .font(.headline)
 
-            NavigationLink("Devam et") {
-                LoginView()
+            NavigationLink {
+                OnlineRootView()
+            } label: {
+                Label("Sunucuya bağlan", systemImage: "network")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .damgioProminent()
+
+            NavigationLink {
+                LoginView()
+            } label: {
+                Label("Çevrimdışı demo", systemImage: "iphone")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+
+            Text("Sunucu modu Damgio Portal API'sini kullanır. Çevrimdışı demo cihazdaki örnek verilerle çalışır.")
+                .font(.caption)
+                .foregroundStyle(Color.damgioSecondary)
+                .multilineTextAlignment(.center)
         }
         .padding()
-        .navigationTitle("Damgio")
     }
 }
 

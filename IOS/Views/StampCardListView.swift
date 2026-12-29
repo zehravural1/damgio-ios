@@ -50,7 +50,7 @@ struct StampCardListView: View {
 
                         Text(card.program?.name ?? "Program belirtilmemiş")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.damgioSecondary)
 
                         if let program = card.program {
                             StampProgressView(
@@ -71,12 +71,12 @@ struct StampCardListView: View {
                             } else {
                                 Text("Henüz kullanılabilir ödül yok.")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.damgioSecondary)
                             }
 
                             Text("Toplam kazanılan damga: \(card.lifetimeStamps)")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.damgioSecondary)
                         }
                     }
                     .padding(.vertical, 8)

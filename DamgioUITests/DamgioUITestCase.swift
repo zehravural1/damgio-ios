@@ -9,18 +9,44 @@ class DamgioUITestCase: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Hata anındaki ekranı kaydeder (sistem pencereleri dahil).
+    override func tearDown() {
+        if let testRun, testRun.totalFailureCount > 0 {
+            let test = name.split(separator: " ").last.map { $0.replacingOccurrences(of: "]", with: "") } ?? "test"
+            shot("90-hata-\(test)")
+        }
+        super.tearDown()
+    }
+
     // MARK: - Yardımcılar
 
-    func login(email: String, role: String, reset: Bool = false) {
+    /// iOS "Parolayı kaydet" ve kamera izni pencerelerini kapatır; açık kalırlarsa dokunuşları engellerler.
+    @discardableResult
+    func dismissSystemAlerts(timeout: TimeInterval = 1) -> Bool {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let labels = NSPredicate(format: "label IN %@", [
+            "Not Now", "Şimdi Değil", "Don\u{2019}t Allow", "Don't Allow", "İzin Verme"
+        ])
+        for source in [springboard, app] {
+            let button = source.buttons.matching(labels).firstMatch
+            if button.waitForExistence(timeout: timeout) {
+                button.tap()
+                return true
+            }
+        }
+        return false
+    }
+
+    func login(email: String, role: String, reset: Bool = false, extraArguments: [String] = []) {
         app.launchArguments = [
             "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-bannerSeconds", "20"
-        ] + (reset ? ["-resetData", "YES"] : [])
+        ] + (reset ? ["-resetData", "YES"] : []) + extraArguments
         app.launch()
         // Uygulama yeni açılırken ilk dokunuş boşa gidebilir; giriş ekranı gelene kadar dene.
         let emailField = app.textFields["E-posta adresi"]
-        waitFor(app.buttons["Devam et"])
+        waitFor(app.buttons["Çevrimdışı demo"])
         for _ in 0..<4 {
-            app.buttons["Devam et"].firstMatch.tap()
+            app.buttons["Çevrimdışı demo"].firstMatch.tap()
             if emailField.waitForExistence(timeout: 8) { break }
         }
         focus(emailField)
@@ -35,7 +61,9 @@ class DamgioUITestCase: XCTestCase {
         for _ in 0..<3 {
             app.buttons["Devam et"].firstMatch.tap()
             if roleText.waitForExistence(timeout: 6) { break }
+            dismissSystemAlerts()
         }
+        dismissSystemAlerts(timeout: 4)
         tapText(role)
     }
 
@@ -67,6 +95,7 @@ class DamgioUITestCase: XCTestCase {
             field.tap()
             let focused = XCTNSPredicateExpectation(predicate: hasFocus, object: field)
             if XCTWaiter().wait(for: [focused], timeout: 5) == .completed { return }
+            dismissSystemAlerts()
         }
         XCTFail("Alan odaklanamadı: \(field)")
     }
@@ -74,6 +103,7 @@ class DamgioUITestCase: XCTestCase {
     func tapText(_ text: String) {
         let element = app.staticTexts[text].firstMatch
         waitFor(element)
+        if !element.isHittable { dismissSystemAlerts() }
         element.tap()
     }
 
@@ -88,8 +118,8 @@ class DamgioUITestCase: XCTestCase {
         }
     }
 
-    func waitFor(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 15), "Bulunamadı: \(element)", file: file, line: line)
+    func waitFor(_ element: XCUIElement, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Bulunamadı: \(element)", file: file, line: line)
     }
 
     func shot(_ name: String) {
