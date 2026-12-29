@@ -37,15 +37,15 @@ jobs:
 
       - name: Damgio Portal'ı başlat
         env:
-          ConnectionStrings__Default: Host=localhost;Port=5432;Database=damgio;Username=damgio;Password=ci-only
+          ConnectionStrings__Default: Host=localhost;Port=5432;Database=damgio;Username=damgio
           ASPNETCORE_ENVIRONMENT: Development
           ASPNETCORE_URLS: http://localhost:5282
         run: |
-          brew list postgresql@17 >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install postgresql@17
-          PG="$(brew --prefix postgresql@17)/bin"
-          "$PG/initdb" -D "$RUNNER_TEMP/pg" -U postgres -A trust -E UTF8 --locale=C >/dev/null
+          # Homebrew Intel Mac'te PostgreSQL'i kaynaktan derlediği için hazır paket kullanılır.
+          npm install --silent --prefix "$RUNNER_TEMP/pgsql" @embedded-postgres/darwin-x64@17.12.0-beta.19
+          PG="$RUNNER_TEMP/pgsql/node_modules/@embedded-postgres/darwin-x64/native/bin"
+          "$PG/initdb" -D "$RUNNER_TEMP/pg" -U damgio -A trust -E UTF8 --locale=C >/dev/null
           "$PG/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -w start
-          "$PG/psql" -U postgres -h localhost -c "CREATE USER damgio PASSWORD 'ci-only'" -c "CREATE DATABASE damgio OWNER damgio"
           cd portal
           dotnet build src/Damgio.Web -c Release
           dotnet tool install --global dotnet-ef --version '10.0.*'
