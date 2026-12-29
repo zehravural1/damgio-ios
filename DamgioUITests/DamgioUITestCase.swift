@@ -20,17 +20,21 @@ class DamgioUITestCase: XCTestCase {
 
     // MARK: - Yardımcılar
 
-    /// Girişten sonra iOS "Parolayı kaydet" penceresi açarsa kapatır; açık kalırsa dokunuşları engeller.
-    func dismissPasswordPrompt(timeout: TimeInterval = 1) {
+    /// iOS "Parolayı kaydet" ve kamera izni pencerelerini kapatır; açık kalırlarsa dokunuşları engellerler.
+    @discardableResult
+    func dismissSystemAlerts(timeout: TimeInterval = 1) -> Bool {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let labels = NSPredicate(format: "label IN %@", ["Not Now", "Şimdi Değil"])
-        for source in [app, springboard] {
+        let labels = NSPredicate(format: "label IN %@", [
+            "Not Now", "Şimdi Değil", "Don\u{2019}t Allow", "Don't Allow", "İzin Verme"
+        ])
+        for source in [springboard, app] {
             let button = source.buttons.matching(labels).firstMatch
             if button.waitForExistence(timeout: timeout) {
                 button.tap()
-                return
+                return true
             }
         }
+        return false
     }
 
     func login(email: String, role: String, reset: Bool = false, extraArguments: [String] = []) {
@@ -57,7 +61,9 @@ class DamgioUITestCase: XCTestCase {
         for _ in 0..<3 {
             app.buttons["Devam et"].firstMatch.tap()
             if roleText.waitForExistence(timeout: 6) { break }
+            dismissSystemAlerts()
         }
+        dismissSystemAlerts(timeout: 4)
         tapText(role)
     }
 
@@ -89,6 +95,7 @@ class DamgioUITestCase: XCTestCase {
             field.tap()
             let focused = XCTNSPredicateExpectation(predicate: hasFocus, object: field)
             if XCTWaiter().wait(for: [focused], timeout: 5) == .completed { return }
+            dismissSystemAlerts()
         }
         XCTFail("Alan odaklanamadı: \(field)")
     }
@@ -96,6 +103,7 @@ class DamgioUITestCase: XCTestCase {
     func tapText(_ text: String) {
         let element = app.staticTexts[text].firstMatch
         waitFor(element)
+        if !element.isHittable { dismissSystemAlerts() }
         element.tap()
     }
 

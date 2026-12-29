@@ -67,7 +67,7 @@ final class Hafta09UITests: DamgioUITestCase {
 
     /// Yanlış adreste uygulama takılmaz, anlaşılır mesaj gösterir.
     func testSunucuyaUlasilamazsa() {
-        connect(account: "musteri@damgio.com", reset: true, extraArguments: ["-damgio.api.baseURL", "http://localhost:1"])
+        connect(account: "musteri@damgio.com", reset: true, serverIsDown: true)
         waitFor(app.staticTexts["Sunucuya ulaşılamadı. Portal çalışıyor mu ve adres doğru mu?"])
         shot("37-sunucu-yok")
     }
@@ -87,15 +87,16 @@ final class Hafta09UITests: DamgioUITestCase {
     // MARK: - Ekran adımları
 
     /// `account` nil ise kayıtlı oturumla devam edilir.
-    private func connect(account: String?, reset: Bool = false, extraArguments: [String] = []) {
+    private func connect(account: String?, reset: Bool = false, serverIsDown: Bool = false) {
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-bannerSeconds", "20"]
-            + (reset ? ["-resetData", "YES"] : []) + extraArguments
+            + (reset ? ["-resetData", "YES"] : [])
+            + (serverIsDown ? ["-damgio.api.baseURL", "http://localhost:1"] : [])
         app.launch()
 
         let start = app.buttons["Sunucuya bağlan"].firstMatch
         waitFor(start)
         for _ in 0..<4 {
-            dismissPasswordPrompt()
+            dismissSystemAlerts()
             start.tap()
             if start.waitForNonExistence(timeout: 8) { break }
         }
@@ -108,13 +109,13 @@ final class Hafta09UITests: DamgioUITestCase {
         let signIn = app.buttons["Giriş yap"].firstMatch
         waitFor(signIn)
         for _ in 0..<3 where !signIn.isHittable { app.swipeDown() }
-        // Yavaş makinede ilk dokunuş boşa gidebilir.
-        for _ in 0..<3 where signIn.exists && signIn.isEnabled {
-            signIn.tap()
-            if signIn.waitForNonExistence(timeout: 10) { break }
-            if app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sunucuya ulaşılamadı'")).firstMatch.exists { break }
+        // Yavaş makinede istek zaman aşımına uğrayabilir; giriş ekranı kapanana kadar yeniden dene.
+        for _ in 0..<(serverIsDown ? 1 : 4) {
+            if signIn.exists && signIn.isHittable { signIn.tap() }
+            if serverIsDown || row.waitForNonExistence(timeout: 20) { break }
+            dismissSystemAlerts()
         }
-        dismissPasswordPrompt(timeout: 4)
+        dismissSystemAlerts(timeout: 4)
     }
 
     /// Simülatörde kamera olmadığı için kasadaki QR'ın adresi elle yazılır.
@@ -126,6 +127,7 @@ final class Hafta09UITests: DamgioUITestCase {
             scan.tap()
             if field.waitForExistence(timeout: 8) { break }
         }
+        dismissSystemAlerts(timeout: 3)
         focus(field)
         field.typeText("http://localhost:5282/s/kadikoy-damgio-cafe/tap?k=damgio-tokmak-secret-2026\n")
     }
