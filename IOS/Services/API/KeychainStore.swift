@@ -16,7 +16,12 @@ enum KeychainStore {
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
             kSecValueData as String: data
         ]
-        SecItemAdd(query as CFDictionary, nil)
+        let status = SecItemAdd(query as CFDictionary, nil)
+        #if DEBUG
+        if status != errSecSuccess {
+            print("KEYCHAIN kayıt hatası: \(status)")
+        }
+        #endif
     }
 
     static func read(_ account: String) -> String? {

@@ -11,7 +11,7 @@ class DamgioUITestCase: XCTestCase {
 
     /// Hata anındaki ekranı kaydeder (sistem pencereleri dahil).
     override func tearDown() {
-        if testRun?.hasSucceeded == false {
+        if let testRun, testRun.totalFailureCount > 0 {
             let test = name.split(separator: " ").last.map { $0.replacingOccurrences(of: "]", with: "") } ?? "test"
             shot("90-hata-\(test)")
         }
