@@ -34,6 +34,23 @@ extension View {
     }
 }
 
+/// Liste içindeki işlem düğmesi: yapılamayan işlem gri, yapılabilen marka renginde görünür.
+struct ActionLabel: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        let color = isEnabled ? Color.damgioBrand : Color.damgioSecondary
+        Label {
+            Text(title).foregroundStyle(color)
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(color)
+        }
+        .opacity(isEnabled ? 1 : 0.75)
+    }
+}
+
 /// Okunaklı bölüm başlığı: büyük harfe çevrilmez, yazı boyutuyla birlikte büyür.
 struct SectionTitle: View {
     let text: String

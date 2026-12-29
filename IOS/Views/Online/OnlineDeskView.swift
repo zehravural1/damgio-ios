@@ -204,8 +204,8 @@ struct OnlineDeskCardView: View {
                         Task { await stamp() }
                     } label: {
                         HStack {
-                            Label(remaining > 0 ? "Soğuma: \(remaining) sn" : "Damga ekle",
-                                  systemImage: remaining > 0 ? "hourglass" : "seal.fill")
+                            ActionLabel(title: remaining > 0 ? "Soğuma: \(remaining) sn" : "Damga ekle",
+                                        systemImage: remaining > 0 ? "hourglass" : "seal.fill")
                             Spacer()
                             if isWorking { ProgressView() }
                         }
@@ -216,7 +216,7 @@ struct OnlineDeskCardView: View {
                 Button {
                     showRedeemConfirmation = true
                 } label: {
-                    Label("Ödülü kullandır (\(card.rewardName))", systemImage: "gift.fill")
+                    ActionLabel(title: "Ödülü kullandır (\(card.rewardName))", systemImage: "gift.fill")
                 }
                 .disabled(isWorking || card.availableRewards == 0)
             } header: {

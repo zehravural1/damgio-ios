@@ -131,7 +131,7 @@ struct CashierCardDetailView: View {
                     show(.error, "İşlem yapılamadı", error.localizedDescription)
                 }
             } label: {
-                Label(title, systemImage: systemImage)
+                ActionLabel(title: title, systemImage: systemImage)
             }
             .disabled(!isPossible)
         } else {

@@ -9,7 +9,29 @@ class DamgioUITestCase: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// Hata anındaki ekranı kaydeder (sistem pencereleri dahil).
+    override func tearDown() {
+        if testRun?.hasSucceeded == false {
+            let test = name.split(separator: " ").last.map { $0.replacingOccurrences(of: "]", with: "") } ?? "test"
+            shot("90-hata-\(test)")
+        }
+        super.tearDown()
+    }
+
     // MARK: - Yardımcılar
+
+    /// Girişten sonra iOS "Parolayı kaydet" penceresi açarsa kapatır; açık kalırsa dokunuşları engeller.
+    func dismissPasswordPrompt(timeout: TimeInterval = 1) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let labels = NSPredicate(format: "label IN %@", ["Not Now", "Şimdi Değil"])
+        for source in [app, springboard] {
+            let button = source.buttons.matching(labels).firstMatch
+            if button.waitForExistence(timeout: timeout) {
+                button.tap()
+                return
+            }
+        }
+    }
 
     func login(email: String, role: String, reset: Bool = false, extraArguments: [String] = []) {
         app.launchArguments = [

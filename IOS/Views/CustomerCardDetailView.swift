@@ -34,8 +34,16 @@ struct CustomerCardDetailView: View {
                         .font(.caption)
                         .foregroundStyle(Color.damgioSecondary)
 
-                    Button("QR'ı büyüt", systemImage: "arrow.up.left.and.arrow.down.right") {
+                    Button {
                         showFullScreenQR = true
+                    } label: {
+                        Label {
+                            Text("QR'ı büyüt")
+                        } icon: {
+                            // Liste, simgeyi düğme zeminiyle aynı renge boyuyordu.
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .foregroundStyle(.white)
+                        }
                     }
                     .damgioProminent()
                 }

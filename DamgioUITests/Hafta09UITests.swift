@@ -95,6 +95,7 @@ final class Hafta09UITests: DamgioUITestCase {
         let start = app.buttons["Sunucuya bağlan"].firstMatch
         waitFor(start)
         for _ in 0..<4 {
+            dismissPasswordPrompt()
             start.tap()
             if start.waitForNonExistence(timeout: 8) { break }
         }
@@ -107,7 +108,13 @@ final class Hafta09UITests: DamgioUITestCase {
         let signIn = app.buttons["Giriş yap"].firstMatch
         waitFor(signIn)
         for _ in 0..<3 where !signIn.isHittable { app.swipeDown() }
-        signIn.tap()
+        // Yavaş makinede ilk dokunuş boşa gidebilir.
+        for _ in 0..<3 where signIn.exists && signIn.isEnabled {
+            signIn.tap()
+            if signIn.waitForNonExistence(timeout: 10) { break }
+            if app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sunucuya ulaşılamadı'")).firstMatch.exists { break }
+        }
+        dismissPasswordPrompt(timeout: 4)
     }
 
     /// Simülatörde kamera olmadığı için kasadaki QR'ın adresi elle yazılır.
